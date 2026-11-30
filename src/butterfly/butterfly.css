@@ -271,3 +271,24 @@
 .be-full-text {
   opacity: 0;
 }
+
+.be-turn {
+  border-inline-start: 1px solid var(--line);
+  padding-inline-start: 14px;
+}
+
+.be-speaker {
+  display: block;
+  color: var(--accent-soft);
+  font: 650 13px/1.5 Outfit, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.be-speaker-pending {
+  opacity: 0;
+}
+
+.be #be-now {
+  scroll-margin-top: 96px;
+}
