@@ -17,6 +17,22 @@ import type { NarrativeNode, Run, RunSnapshot, SaveFile } from "./types.ts";
 const storageKey = "butterfly-effect-712-v1";
 const nodes = storyMap(story);
 
+function renderProse(body: NarrativeNode["body"]) {
+  const prose = document.createElement("div");
+  prose.className = "be-prose";
+  for (const beat of body) {
+    if (typeof beat === "string") {
+      prose.append(el("p", "", beat));
+    } else {
+      const turn = document.createElement("div");
+      turn.className = "be-turn";
+      turn.append(el("b", "be-speaker", beat.speaker), el("p", "", beat.line));
+      prose.append(turn);
+    }
+  }
+  return prose;
+}
+
 export function mount(root: HTMLElement) {
   let memoryOnly = false;
   let save = readSave();
@@ -176,9 +192,7 @@ export function mount(root: HTMLElement) {
     if (save.preferences.name) head.append(el("p", "be-where", save.preferences.name));
     shell.append(head);
 
-    const prose = document.createElement("div");
-    prose.className = "be-prose";
-    for (const paragraph of node.body) prose.append(el("p", "", paragraph));
+    const prose = renderProse(node.body);
     shell.append(prose);
 
     if (node.dialogue?.length) {
@@ -208,7 +222,6 @@ export function mount(root: HTMLElement) {
         if (save.active.endingId) settle(save.active);
         persist();
         render();
-        focusNow();
       });
       choices.append(choiceButton);
     }
@@ -227,9 +240,7 @@ export function mount(root: HTMLElement) {
     heading.id = "be-now";
     heading.tabIndex = -1;
     shell.append(heading);
-    const prose = document.createElement("div");
-    prose.className = "be-prose";
-    for (const paragraph of node?.body ?? []) prose.append(el("p", "", paragraph));
+    const prose = renderProse(node?.body ?? []);
     shell.append(prose);
     const afterProse = document.createElement("div");
     const reflections = (node?.reflections ?? []).filter((item) => meets(item.when, run, save.discoveries));
@@ -461,7 +472,8 @@ export function mount(root: HTMLElement) {
 
   function focusNow() {
     const heading = shell.querySelector<HTMLElement>("#be-now");
-    heading?.focus();
+    heading?.focus({ preventScroll: true });
+    heading?.scrollIntoView({ block: "start", behavior: "instant" });
   }
 
   render();

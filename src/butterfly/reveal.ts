@@ -21,7 +21,9 @@ export function revealProse(prose: HTMLElement, next: HTMLElement) {
     visible.setAttribute("aria-hidden", "true");
     paragraph.classList.add("be-revealing");
     paragraph.replaceChildren(full, visible);
-    return { letters: Array.from(full.textContent ?? ""), visible };
+    const speaker = paragraph.closest(".be-turn")?.querySelector(".be-speaker");
+    speaker?.classList.add("be-speaker-pending");
+    return { letters: Array.from(full.textContent ?? ""), visible, speaker };
   });
 
   next.classList.add("be-awaiting-prose");
@@ -33,6 +35,7 @@ export function revealProse(prose: HTMLElement, next: HTMLElement) {
     window.clearTimeout(timer);
     const focusWasOnSkip = document.activeElement === skip;
     skip.remove();
+    for (const line of lines) line.speaker?.classList.remove("be-speaker-pending");
     for (const paragraph of paragraphs) {
       const full = paragraph.querySelector(".be-full-text");
       if (!full) continue;
@@ -45,7 +48,8 @@ export function revealProse(prose: HTMLElement, next: HTMLElement) {
 
   function typeLetter() {
     const line = lines[paragraphIndex];
-    line.visible.textContent += line.letters[letterIndex++];
+    line.speaker?.classList.remove("be-speaker-pending");
+    line.visible.textContent += line.letters[letterIndex++] ?? "";
     if (letterIndex < line.letters.length) {
       timer = window.setTimeout(typeLetter, letterDelay);
     } else if (++paragraphIndex < lines.length) {

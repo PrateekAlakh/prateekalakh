@@ -88,7 +88,7 @@ export interface NarrativeNode {
   chapter: string;
   place?: string;
   time?: string;
-  body: string[];
+  body: (string | DialogueLine)[];
   dialogue?: DialogueLine[];
   effects?: Effect[];
   choices?: Choice[];
