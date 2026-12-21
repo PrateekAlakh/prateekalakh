@@ -81,7 +81,7 @@ const nav = [
         </nav>
         <button class="theme-toggle" type="button" id="theme-toggle" aria-label="Toggle dark theme" aria-pressed="false" hidden>
           <span class="theme-icon" aria-hidden="true"></span>
-          <span class="theme-label">Dark mode</span>
+          <span class="theme-label" aria-hidden="true">Dark mode</span>
         </button>
       </div>
     </header>
@@ -125,15 +125,41 @@ const nav = [
       if (themeToggle) {
         updateThemeToggle();
         themeToggle.hidden = false;
+        let transition: ViewTransition | undefined;
+        let fallbackTimer = 0;
+        let requestedTheme = document.documentElement.dataset.theme;
+
         themeToggle.addEventListener("click", () => {
-          const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-          document.documentElement.dataset.theme = next;
-          if (themeColor) themeColor.content = next === "light" ? "#f7f2e9" : "#070706";
-          updateThemeToggle();
-          try {
-            localStorage.setItem("portfolio-theme", next);
-          } catch {
-            // The toggle still works for the current page.
+          const next = requestedTheme === "dark" ? "light" : "dark";
+          requestedTheme = next;
+          const applyTheme = () => {
+            document.documentElement.dataset.theme = next;
+            if (themeColor) themeColor.content = next === "light" ? "#f7f2e9" : "#070706";
+            updateThemeToggle();
+            try {
+              localStorage.setItem("portfolio-theme", next);
+            } catch {
+              // The toggle still works for the current page.
+            }
+          };
+
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            applyTheme();
+          } else if (document.startViewTransition) {
+            transition?.skipTransition();
+            transition = document.startViewTransition(applyTheme);
+            const activeTransition = transition;
+            void activeTransition.finished.catch(() => {}).finally(() => {
+              if (transition === activeTransition) transition = undefined;
+            });
+          } else {
+            const root = document.documentElement;
+            root.classList.add("theme-switching");
+            // Establish the transition before changing the palette.
+            void root.offsetWidth;
+            applyTheme();
+            window.clearTimeout(fallbackTimer);
+            fallbackTimer = window.setTimeout(() => root.classList.remove("theme-switching"), 300);
           }
         });
       }

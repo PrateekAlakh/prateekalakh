@@ -954,9 +954,10 @@ h1 em {
   flex: none;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.75rem;
-  min-height: 40px;
+  position: relative;
+  width: 40px;
+  height: 40px;
+  padding: 0;
   border: 1px solid var(--line);
   border-radius: 0.6rem;
   background: var(--surface);
@@ -983,6 +984,57 @@ h1 em {
   content: "☀";
 }
 
+.theme-label {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 1;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(-3px);
+  pointer-events: none;
+  transition: opacity 150ms ease, transform 150ms ease;
+}
+
+.theme-toggle:is(:hover, :focus-visible) .theme-label {
+  opacity: 1;
+  transform: none;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 260ms;
+  animation-timing-function: ease-in-out;
+}
+
+:root.theme-switching *,
+:root.theme-switching {
+  transition-property: background-color, color, border-color, box-shadow, fill, stroke;
+  transition-duration: 260ms;
+  transition-timing-function: ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-label {
+    transition: none;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0s;
+  }
+}
+
 @media (max-width: 800px) {
   .site-header .nav {
     min-width: 0;
@@ -991,11 +1043,5 @@ h1 em {
 
   .theme-toggle {
     margin-left: auto;
-    width: 40px;
-    padding: 0;
-  }
-
-  .theme-label {
-    display: none;
   }
 }

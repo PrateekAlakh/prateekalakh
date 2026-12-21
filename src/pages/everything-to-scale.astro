@@ -1,0 +1,369 @@
+---
+import Base from "../layouts/Base.astro";
+import { objects, measurable } from "../scale/catalog.ts";
+
+const groups = [...new Set(objects.map((object) => object.group))];
+const minimum = Math.log10(measurable[0].meters);
+const maximum = Math.log10(measurable[measurable.length - 1].meters);
+const ticks = [
+  { label: "Proton", exponent: minimum },
+  { label: "1 µm", exponent: -6 },
+  { label: "1 m", exponent: 0 },
+  { label: "1,000 km", exponent: 6 },
+  { label: "Universe", exponent: maximum },
+];
+---
+
+<Base title="Everything, to Scale" description="Explore the sizes of things from subatomic particles to the observable universe.">
+  <header class="scale-hero">
+    <a class="back" href="/playground">← Playground</a>
+    <h1>Everything, <em>to Scale.</em></h1>
+    <p>How big is big? How small is small?</p>
+  </header>
+
+  <section id="scale-explorer" class="explorer" aria-label="Explore object sizes">
+    <div class="explorer-top">
+      <label class="object-control">
+        Explore an object
+        <select id="scale-object">
+          {objects.map((object) => <option value={object.id} selected={object.id === "human"}>{object.name}</option>)}
+        </select>
+      </label>
+      <button type="button" id="scale-reset">Back to human</button>
+    </div>
+
+    <div class="stage" id="scale-stage" tabindex="0" aria-label="Zoom field. Scroll or use left and right arrow keys to change scale.">
+      <div class="stage-toolbar">
+        <button class="step" id="scale-prev" type="button" aria-label="Previous smaller object">←</button>
+        <div class="field-span"><span>Scale bar</span><strong id="field-length">1.7 m</strong></div>
+        <button class="step" id="scale-next" type="button" aria-label="Next larger object">→</button>
+      </div>
+      <div class="zoom-field" id="zoom-field">
+        {measurable.map((object) => (
+          <div class="zoom-object" data-object={object.id} hidden>
+            <div class="object-art"><img src={`/scale/${object.id}.webp`} alt="" width="320" height="320" draggable="false" /></div>
+            <span class="object-measure" aria-hidden="true"></span>
+            <span class="object-label">{object.name}</span>
+          </div>
+        ))}
+        <div class="electron-model" id="electron-model" hidden>
+          <img src="/scale/electron.webp" alt="Symbolic illustration of an electron" width="320" height="320" />
+          <span>No measured diameter</span>
+        </div>
+        <div class="scale-reference" id="scale-reference" aria-hidden="true"></div>
+      </div>
+      <div class="specimen-label" aria-live="polite">
+        <p id="scale-category" class="category">Everyday life</p>
+        <h2 id="scale-name">Human</h2>
+        <p id="scale-size" class="measurement">≈ 1.7 m</p>
+        <p id="scale-dimension" class="dimension">Representative adult height</p>
+      </div>
+    </div>
+
+    <div class="scale-controls">
+      <label for="scale-zoom">Zoom through 42 orders of magnitude <output id="scale-exponent">10⁰ m</output></label>
+      <input id="scale-zoom" type="range" min={minimum} max={maximum} step="0.01" value={Math.log10(1.7)} />
+      <div class="ruler" aria-hidden="true">
+        {ticks.map((tick) => <span style={`left: ${100 * (tick.exponent - minimum) / (maximum - minimum)}%`}>{tick.label}</span>)}
+      </div>
+      <div class="jumps" aria-label="Jump to a category">
+        {groups.map((group) => <button type="button" data-group={group}>{group}</button>)}
+      </div>
+    </div>
+
+    <p class="scale-hint">Scroll over the field or drag the ruler to zoom continuously. The arrows jump between objects.</p>
+    <div class="object-fact">
+      <p id="scale-fact">The human scale is our everyday reference for understanding everything else.</p>
+      <a id="scale-source" href="#" target="_blank" rel="noreferrer" hidden>Source ↗</a>
+      <span id="scale-count">17 / 32</span>
+    </div>
+  </section>
+
+  <section class="comparison" id="compare" aria-labelledby="compare-title">
+    <header>
+      <h2 id="compare-title">Compare anything.</h2>
+      <p>Pick two objects and see how their actual measurements relate.</p>
+    </header>
+    <div class="compare-grid">
+      <div class="compare-side">
+        <label for="compare-a">First object</label>
+        <select id="compare-a">
+          {objects.map((object) => <option value={object.id} selected={object.id === "earth"}>{object.name}</option>)}
+        </select>
+        <img id="compare-image-a" src="/scale/earth.webp" width="320" height="320" alt="" />
+        <p id="compare-size-a">≈ 12,756 km</p>
+      </div>
+      <div class="compare-side">
+        <label for="compare-b">Second object</label>
+        <select id="compare-b">
+          {objects.map((object) => <option value={object.id} selected={object.id === "sun"}>{object.name}</option>)}
+        </select>
+        <img id="compare-image-b" src="/scale/sun.webp" width="320" height="320" alt="" />
+        <p id="compare-size-b">≈ 1,391,000 km</p>
+      </div>
+    </div>
+    <div class="compare-result" aria-live="polite">
+      <p id="compare-ratio" class="compare-ratio"></p>
+      <p id="compare-perspective"></p>
+      <div id="compare-bars" class="compare-bars" aria-label="Proportional linear measurements">
+        <div class="bar-row"><span id="bar-name-a"></span><div class="bar-track"><div id="bar-a" class="size-bar first"></div></div></div>
+        <div class="bar-row"><span id="bar-name-b"></span><div class="bar-track"><div id="bar-b" class="size-bar second"></div></div></div>
+        <p class="bar-caption">Same linear scale. A hairline marks lengths too small to see.</p>
+      </div>
+    </div>
+    <div class="compare-actions">
+      <button type="button" id="compare-current">Use current object as first</button>
+      <button type="button" id="compare-swap">Swap objects</button>
+    </div>
+    <div class="presets" aria-label="Suggested comparisons">
+      <button type="button" data-compare="proton,hydrogen">Proton → atom</button>
+      <button type="button" data-compare="tiny-cell,caulerpa">Cell → giant cell</button>
+      <button type="button" data-compare="human,burj">Human → skyscraper</button>
+      <button type="button" data-compare="earth,sun">Earth → Sun</button>
+      <button type="button" data-compare="sun,universe">Sun → universe</button>
+    </div>
+  </section>
+
+  <footer class="scale-notes">
+    <p>Measurements are approximate characteristic lengths, widths, heights or diameters as labelled. The electron has no known physical diameter. Illustrations are schematic. Their characteristic dimensions and measurement marks use the same linear scale; the comparison uses the numerical measurements.</p>
+  </footer>
+</Base>
+
+<script>
+  import { mountScale } from "../scale/explorer";
+  mountScale();
+</script>
+
+<style>
+  .scale-hero {
+    padding: clamp(2.25rem, 5vw, 4rem) 0 1.8rem;
+    text-align: center;
+  }
+  .back {
+    display: block;
+    width: fit-content;
+    margin-bottom: 1.2rem;
+    font-size: .9rem;
+    color: var(--muted);
+  }
+  .scale-hero h1 {
+    max-width: none;
+    font-size: clamp(2.6rem, 6vw, 5.4rem);
+    line-height: 1.03;
+  }
+  .scale-hero p {
+    margin: .8rem 0 0;
+    color: var(--muted);
+    font-size: 1.1rem;
+  }
+  .explorer, .comparison {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    border-radius: 1rem;
+    padding: clamp(.9rem, 2.5vw, 1.6rem);
+  }
+  .explorer-top, .compare-actions {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .65rem;
+  }
+  .object-control {
+    display: grid;
+    gap: .4rem;
+    min-width: min(100%, 15rem);
+    color: var(--muted);
+    font-size: .85rem;
+    font-weight: 600;
+  }
+  select, button {
+    font: inherit;
+    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: .5rem;
+    padding: .65rem .8rem;
+    min-height: 42px;
+  }
+  button { cursor: pointer; font-weight: 550; }
+  button:hover { border-color: var(--accent-soft); }
+  button:disabled { opacity: .35; cursor: default; }
+  .stage {
+    position: relative;
+    margin: 1.2rem 0;
+    padding: clamp(.65rem, 2vw, 1.2rem);
+    border-radius: .75rem;
+    background: #f9f3e8;
+    color: #29231e;
+    overflow: hidden;
+    touch-action: pan-y;
+  }
+  .stage-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .5rem;
+  }
+  .field-span {
+    display: grid;
+    text-align: center;
+    font-size: .75rem;
+    color: #63564a;
+  }
+  .field-span strong { color: #29231e; font-size: .95rem; }
+  .zoom-field {
+    position: relative;
+    overflow: hidden;
+    height: clamp(235px, 38vw, 340px);
+    isolation: isolate;
+    margin: .6rem 0;
+    background: repeating-linear-gradient(to right, transparent, transparent calc(10% - 1px), #b29e871c calc(10% - 1px), #b29e871c 10%);
+    border-bottom: 1px solid #d9cbbd;
+  }
+  .zoom-object {
+    position: absolute;
+    bottom: 56px;
+    left: 0;
+    pointer-events: none;
+  }
+  .object-art {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    mix-blend-mode: multiply;
+  }
+  .zoom-object img {
+    position: absolute;
+    display: block;
+    max-width: none;
+    object-fit: fill;
+  }
+  .object-measure {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 4px;
+    border: solid #906146;
+    border-width: 0 1px 1px;
+    opacity: .8;
+  }
+  .zoom-object.is-vertical .object-measure {
+    width: 5px;
+    height: 100%;
+    left: auto;
+    right: -8px;
+    border-width: 1px 1px 1px 0;
+  }
+  .object-label {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    padding-top: .35rem;
+    font-size: .72rem;
+    font-weight: 650;
+    white-space: nowrap;
+    color: #4c4035;
+    max-width: 150px;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+  .zoom-object[hidden], .object-label[hidden], .electron-model[hidden], .scale-reference[hidden] { display: none; }
+  .scale-reference {
+    position: absolute;
+    left: 12px;
+    bottom: 10px;
+    height: 7px;
+    border: solid #63564a;
+    border-width: 0 1px 1px;
+  }
+  .electron-model { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; font-size: .85rem; color: #63564a; }
+  .electron-model img { width: min(140px, 35vw); height: auto; border-radius: 50%; mix-blend-mode: multiply; }
+  .specimen-label { text-align: center; }
+  .step {
+    border-radius: 50%;
+    min-width: 44px;
+    height: 44px;
+    padding: 0;
+    background: #fffdf8;
+    color: #29231e;
+    border-color: #d9cbbd;
+    font-size: 1.25rem;
+  }
+  .category {
+    font-size: .75rem;
+    color: #8c462c;
+    margin: .35rem 0;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+  }
+  .specimen h2 { font-size: clamp(1.45rem, 4vw, 2.4rem); margin: 0; letter-spacing: -.04em; }
+  .measurement { font: 650 clamp(1.2rem, 3vw, 1.75rem) Outfit, sans-serif; margin: .25rem 0; }
+  .dimension { font-size: .8rem; color: #63564a; margin: .25rem 0; }
+  .scale-controls label { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: .9rem; }
+  .scale-controls output { color: var(--accent-soft); font-weight: 650; }
+  #scale-zoom {
+    display: block;
+    width: 100%;
+    margin: .8rem 0 .3rem;
+    accent-color: var(--accent);
+    cursor: ew-resize;
+    min-height: 28px;
+  }
+  .ruler {
+    position: relative;
+    height: 1.5rem;
+    margin-inline: .4rem;
+    color: var(--dim);
+    font-size: clamp(.65rem, 1.6vw, .8rem);
+  }
+  .ruler span {
+    position: absolute;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  .ruler span:first-child { transform: none; }
+  .ruler span:last-child { transform: translateX(-100%); }
+  .scale-hint {
+    margin: .8rem 0 0;
+    font-size: .8rem;
+    color: var(--dim);
+  }
+  .jumps, .presets { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1rem; }
+  .jumps button, .presets button { min-height: 36px; font-size: .8rem; padding: .4rem .65rem; }
+  .jumps button[aria-pressed="true"] { color: var(--accent-soft); border-color: var(--accent-soft); }
+  .object-fact { margin-top: 1.3rem; border-top: 1px solid var(--line); padding-top: 1rem; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+  .object-fact p { margin: 0; flex: 1 0 100%; line-height: 1.5; }
+  .object-fact a { font-size: .85rem; color: var(--accent-soft); }
+  #scale-count { margin-left: auto; color: var(--dim); font-size: .8rem; }
+  .comparison { margin-top: 1.5rem; }
+  .comparison header h2 { font-size: clamp(1.6rem, 3.5vw, 2.35rem); margin: 0; letter-spacing: -.04em; }
+  .comparison header p { margin: .4rem 0 1.25rem; color: var(--muted); }
+  .compare-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .8rem; }
+  .compare-side { display: grid; min-width: 0; gap: .5rem; justify-items: stretch; }
+  .compare-side label { font-size: .85rem; color: var(--muted); }
+  .compare-side select { min-width: 0; width: 100%; }
+  .compare-side img { width: min(100%, 170px); height: auto; margin: auto; border-radius: .5rem; }
+  .compare-side p { text-align: center; color: var(--muted); margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+  .compare-result { margin-top: 1rem; padding: 1rem; background: var(--bg); border: 1px solid var(--line); border-radius: .75rem; }
+  .compare-ratio { font-weight: 650; font-size: clamp(1.15rem, 2.5vw, 1.5rem); margin: 0; }
+  #compare-perspective { margin: .4rem 0 1rem; color: var(--muted); }
+  .compare-bars { display: grid; gap: .65rem; }
+  .compare-bars[hidden] { display: none; }
+  .bar-row { display: grid; gap: .25rem; font-size: .85rem; color: var(--muted); }
+  .bar-track { background: var(--line); height: .65rem; border-radius: .2rem; }
+  .size-bar { height: 100%; min-width: 1px; border-radius: .2rem; }
+  .first { background: #378585; }
+  .second { background: #c16b33; }
+  .bar-caption { font-size: .75rem; color: var(--dim); margin: 0; }
+  .compare-actions { justify-content: flex-start; margin-top: 1rem; }
+  .scale-notes { color: var(--dim); line-height: 1.5; font-size: .85rem; max-width: 48rem; margin: 1.5rem 0 3rem; }
+  @media (max-width: 599px) {
+    .ruler span:nth-child(2) { display: none; }
+    .zoom-field { height: 235px; }
+  }
+</style>
+
