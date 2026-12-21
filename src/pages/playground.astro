@@ -2,7 +2,7 @@
 import Base from "../layouts/Base.astro";
 ---
 
-<Base title="Playground" description="Three interactive experiments by Prateek Alakh.">
+<Base title="Playground" description="Interactive experiments by Prateek Alakh.">
   <header class="page-hero playground-hero">
     <h1>Playground</h1>
     <p class="lede">Little things I made for the fun of it.</p>
@@ -39,6 +39,16 @@ import Base from "../layouts/Base.astro";
         </div>
       </div>
       <h2 id="bubbles-title">Pop Some Bubbles</h2>
+    </article>
+    <article class="project" aria-labelledby="scale-title">
+      <div class="preview">
+        <img src="/playground/scale.webp" alt="An illustrated journey from tiny particles to galaxies" width="960" height="720" />
+        <div class="project-actions">
+          <a class="project-action" href="/everything-to-scale">Explore the scale</a>
+          <a class="project-action secondary" href="/everything-to-scale#compare">Compare anything</a>
+        </div>
+      </div>
+      <h2 id="scale-title">Everything, to Scale</h2>
     </article>
   </div>
 </Base>
