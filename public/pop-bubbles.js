@@ -262,13 +262,13 @@ export function startBubbles() {
         if (onBubble) bubble.near = Math.min(1, bubble.near + dt);
         else bubble.near = Math.max(0, bubble.near - dt * 2);
 
-        if (onBubble && bubble.near < 0.2) {
+        if (onBubble && bubble.near < 0.5) {
           bubble.ix = -bubble.vx * 0.82;
           bubble.iy = -bubble.vy * 0.82;
         } else if (onBubble && pointer.active) {
-          const flee = 110;
-          bubble.ix = (dx / distance) * flee - bubble.vx * 0.65;
-          bubble.iy = (dy / distance) * flee - bubble.vy * 0.65;
+          const flee = 43;
+          bubble.ix = (dx / distance) * flee - bubble.vx * 0.85;
+          bubble.iy = (dy / distance) * flee - bubble.vy * 0.85;
         } else {
           bubble.ix *= Math.exp(-3 * dt);
           bubble.iy *= Math.exp(-3 * dt);

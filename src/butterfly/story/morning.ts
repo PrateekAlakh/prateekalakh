@@ -43,6 +43,10 @@ export const morning: Story = {
     { id: "key", title: "Room for Someone Else" },
     { id: "rose-radio", title: "Coming In Clear" },
     { id: "rose-window", title: "A Fifth Name" },
+    { id: "last-train", title: "The Next Train" },
+    { id: "closed-door", title: "The Unopened Card" },
+    { id: "shared-table", title: "A Table for Five" },
+    { id: "phone-goodbye", title: "Across the Footbridge" },
   ],
   nodes: [
     {
@@ -51,7 +55,7 @@ export const morning: Story = {
         "Your alarm goes off at 7:12. You reach for your phone and turn it off.",
         "There’s a voicemail from Nora. You haven’t heard from her in three months.",
         { speaker: "Nora · voicemail", line: "Hey. I’m at the café across from your place. I got you a coffee. Could we talk before I go?" },
-        "You look across the street. The café lights are on. Your train leaves in twenty minutes.",
+        "You look across the street. The café lights are on. Your train leaves in twenty minutes. You promised to present a project at work at nine.",
       ],
       choices: [
         { id: "down", label: "Cross the street to the café", to: "coffee-cafe" },
@@ -64,7 +68,7 @@ export const morning: Story = {
       body: [
         "Nora is at your old table by the window. She takes her hand off the second cup so you can reach it.",
         { speaker: "Nora", line: "I still order yours first. I did it last week when I was by myself." },
-        "At the next table, a woman wraps a cardboard model in a scarf. A girl in a yellow backpack asks about the bus to Pine Road.",
+        "At the next table, a woman wraps a cardboard model in a scarf. A girl in a yellow backpack asks about the bus to Pine Road. The baker points to a cancellation notice.",
         "You’re still holding your keys. You crossed the street so fast you never thought about what you’d say. You sit down. A suitcase wheel bumps your shoe.",
         { speaker: "Nora", line: "My train’s at eight. I meant to tell you before today." },
         "She pats both pockets of her coat. Then she checks them again.",
@@ -73,6 +77,7 @@ export const morning: Story = {
       choices: [
         { id: "phone", label: "Call her phone and wait for the cab", to: "coffee-station" },
         { id: "walk", label: "“Nora, why did you really come?”", to: "coffee-table" },
+        { id: "alice", label: "Ask the girl why she needs the bus", to: "coffee-interruption" },
       ],
     },
     {
@@ -88,9 +93,13 @@ export const morning: Story = {
         { speaker: "Nora", line: "I didn’t have anything ready either. I just knew you’d be home." },
         "You let her finish. She tells you about the move and the apartment she’s only seen in pictures. You ask if she knows what the view is like.",
         "The cab pulls up. The driver hands Nora the phone through the window. She checks her ticket, and you walk to the station together.",
-        "At Platform 2, she reaches for the handle of her suitcase. You’re ready to tell her what you want.",
+        "Your phone buzzes with a message from work. A colleague asks if they should cover your presentation. You tell them you might be late.",
+        "At Platform 2, Nora reaches for the handle of her suitcase. The train is boarding. You have a few seconds to tell her what you want.",
       ],
-      choices: platformChoices,
+      choices: [
+        ...platformChoices,
+        { id: "stay", label: "Ask whether she can take the next train", to: "coffee-next-train" },
+      ],
     },
     {
       id: "coffee-table", chapter: "cafe", place: "The café", checkpoint: true,
@@ -156,7 +165,7 @@ export const morning: Story = {
       id: "coffee-bakery", chapter: "bakery", place: "The café", time: "7:38 AM", checkpoint: true, meet: "alice",
       body: [
         "A cab driver answers Nora’s phone. He says he’ll drop it off at the café. You get dressed while you wait.",
-        "By the time you cross the street, Nora has picked up her phone and left for the station. The café owner hands you a lukewarm cup with your name on it.",
+        "By the time you cross the street, Nora has picked up her phone and left for the station. The café owner hands you a lukewarm cup with your name on it. He says Nora had to hurry to make her train.",
         { speaker: "Café owner", line: "She asked me to keep it for you. She was here a while." },
         "Rose makes room at the counter for a girl with a yellow backpack. She’s holding a birthday card.",
         { speaker: "Alice", line: "Dad said I couldn’t go to Grandpa’s. I was going to take the bus, but it’s cancelled." },
@@ -165,7 +174,8 @@ export const morning: Story = {
       ],
       choices: [
         { id: "bus", label: "“Let’s call your grandpa.”", to: "coffee-birthday-cafe" },
-        { id: "box", label: "“I can give you a lift home.”", to: "coffee-birthday-home" },
+        { id: "box", label: "“Let’s call your dad and ask if we can get you there.”", to: "coffee-birthday-home" },
+        { id: "work", label: "Leave the card with the baker and go to work", to: "coffee-card-later" },
       ],
     },
     {
@@ -188,15 +198,16 @@ export const morning: Story = {
     {
       id: "coffee-birthday-home", chapter: "birthday", place: "Pine Road", checkpoint: true,
       body: [
-        { speaker: "You", line: "I can give you a lift home. Where do you live?" },
+        { speaker: "You", line: "Let’s ask your dad if you can visit Grandpa today." },
         { speaker: "Alice", line: "Can you take me to Pine Road? I know which house." },
-        "She hands you the address on a folded scrap of paper. On Pine Road, she points to a house with a crooked bird feeder. You walk her to the door.",
+        "The baker calls Alice’s dad. He agrees to collect her and take her to Pine Road himself. She asks you to come along for the surprise, and Dad invites you to follow.",
+        "On Pine Road, he parks outside a house with a crooked bird feeder. Alice goes straight to the door. Her dad stays in the car.",
         "An older man opens it. Alice holds up the card before he can say hello.",
         { speaker: "Grandpa", line: "Does your dad know you’re here?" },
-        { speaker: "Alice", line: "He knows I wanted to come." },
+        { speaker: "Alice", line: "He’s outside." },
         "You look at Alice. She looks very busy undoing the flap on the envelope.",
-        "Grandpa hugs her and steps back to let her in. The house smells like tomato soup.",
-        { speaker: "Grandpa", line: "I’ll call your dad in a minute. Let’s see that card first. Would you like to stay for dinner?" },
+        "Grandpa hugs her and looks past you at the car. Alice asks whether she can visit again after school. The house smells like tomato soup.",
+        { speaker: "Grandpa", line: "I’ll ask your dad. Would you like to come back at dinner?" },
       ],
       choices: [
         { id: "stay", label: "Stay for dinner at Grandpa’s", to: "coffee-soup" },
@@ -230,10 +241,10 @@ export const morning: Story = {
     {
       id: "coffee-soup", chapter: "dinner", ending: "alice-soup",
       body: [
-        "You stay. Alice reads her card to Grandpa, then makes him lean down so she can put his paper crown on.",
-        "While Alice finds a third bowl, you hear Grandpa on the phone in the kitchen.",
-        { speaker: "Grandpa", line: "She’s here. She’s fine. I’ve got enough soup for you too, if you want some." },
-        "You can’t hear the answer. Grandpa comes back with the butter and asks Alice if she still likes her toast cut into triangles.",
+        "You return for dinner. Alice reads her card to Grandpa, then makes him lean down so she can put his paper crown on.",
+        "While Alice finds a third bowl, you hear Grandpa on the phone in the kitchen. Dad had agreed to bring her, but he hasn’t come inside.",
+        { speaker: "Grandpa", line: "I’ve got enough soup for you too, if you want some." },
+        "Grandpa comes back with the butter. Dad will pick Alice up after dinner. Grandpa sets the fourth bowl back in the cupboard and asks Alice if she still likes her toast cut into triangles.",
         { speaker: "Alice", line: "Will you come to my birthday too?" },
         { speaker: "Grandpa", line: "You tell me where and when." },
         "Later, you open Nora’s thread. You type one sentence and send it before you can talk yourself out of it.",
@@ -246,8 +257,8 @@ export const morning: Story = {
         "You say you should get going. Alice asks you to wait on the step while Grandpa opens the card.",
         { speaker: "Alice", line: "Happy birthday, Grandpa." },
         { speaker: "Grandpa", line: "Say that again. I like hearing it." },
-        "She does. Grandpa says he’ll call Dad, and Alice waves to you from the doorway.",
-        "At dinner, you find the folded address when you reach for your phone. You open Nora’s thread and type, “I wish I’d seen you this morning.” You leave it in the draft.",
+        "She does. Dad honks once from the curb. Alice waves to you, then asks Grandpa if she can leave the card on the mantel.",
+        "At dinner, you remember the crooked bird feeder when you reach for your phone. You open Nora’s thread and type, “I wish I’d seen you this morning.” You leave it in the draft.",
       ],
     },
     {
@@ -258,13 +269,14 @@ export const morning: Story = {
         { speaker: "Rose", line: "Thanks. The front window comes off if you look at it wrong." },
         { speaker: "You", line: "Is that the empty shop next door?" },
         { speaker: "Rose", line: "That’s the idea. You’d be surprised how many people have a broken lamp they’re keeping just in case." },
-        "You end up on the same train. Rose sets the model between you and shows you where the repair benches would go.",
+        "You walk to the station together. On the platform, Rose sets the model on a bench and shows you where the repair benches would go.",
         { speaker: "Rose", line: "The owner wants a budget and some idea of who’d come. I can fix what they bring in. I could use help getting the doors open." },
         "Making plans like that is part of your job. You ask when she needs an answer.",
       ],
       choices: [
         { id: "idea", label: "Help Rose write a proposal over lunch", to: "coffee-proposal" },
         { id: "visit", label: "Help Rose arrange a trial Saturday at the café", to: "coffee-trial" },
+        { id: "call", label: "Give Rose your number, then call Nora before her train leaves", to: "coffee-last-call" },
       ],
     },
     {
@@ -299,6 +311,7 @@ export const morning: Story = {
       body: [
         "You put your name down for all four Saturdays. That evening, you call the people on the list, check what they’re bringing, and make sure Rose has the parts she needs. Before bed, you set your own broken lamp by the door.",
         "On opening morning, the man with the radio is waiting outside. By noon you’ve found room for a walk-in with a wobbly chair and moved the repair list around so nobody has to come back next week.",
+        "On the second Saturday, after you finally return her call, Nora sends you a photograph of the view from her apartment. She asks if you’re free next weekend. You’re standing behind the repair desk, with two more Saturdays marked in your calendar. You tell her you can’t make that weekend.",
         "On the fourth Saturday, the owner comes in with an offer for another month. Rose reads it, then slides it over to you.",
         { speaker: "Rose", line: "Shall we put next month’s dates in the window?" },
         "After the last repair, Rose pulls up a stool and hands you a screwdriver. You open your lamp together. When it comes on, you can see next month’s signup sheet through the glass from where you’re sitting.",
@@ -310,6 +323,7 @@ export const morning: Story = {
         "You give Rose the plan and walk her through the costs and bookings. You tell her you can help set up the room, but you can’t take on the Saturdays.",
         "Rose calls a friend she used to work with. When you come by to help set up, the two of them are arguing happily about where to put the big table.",
         "On opening morning, Rose sends you a photo of the real shop window. Their names are at the bottom of a handwritten sign, taped in the exact spot Rose marked on the cardboard model. Through the glass, you can see the man with the radio taking off his coat.",
+        "You look up from the picture. You’re on a train, travelling to see Nora. When you called her that evening, she agreed to meet you for coffee. The seat beside you is empty. You wonder what she’ll say.",
       ],
     },
     {
@@ -326,6 +340,95 @@ export const morning: Story = {
         "You leave the signup sheet with Rose. She calls a friend to greet people and asks the café owner to keep the sign in the window.",
         "On Saturday you pass the café. At the back table, the man with the radio is trying a screwdriver while Rose points to something inside. A fifth name has been squeezed onto the sheet.",
         "A week later, there’s a fresh signup sheet in the window. The café has given Rose the back table on the first Saturday of every month. She catches you reading it and waves. Someone has already claimed the first slot.",
+      ],
+    },
+    {
+      id: "coffee-interruption", chapter: "cafe", place: "The café", time: "7:20 AM", checkpoint: true, meet: "alice",
+      body: [
+        "Alice shows you the cancelled bus on the notice by the door. Nora looks at the clock, then the birthday card Alice is holding.",
+        { speaker: "Nora", line: "My train's at eight. If we help her get through to someone, we won't have long." },
+        "The café owner offers the shop phone. You can use it to call Nora’s lost phone or help Alice reach Grandpa.",
+      ],
+      choices: [
+        { id: "nora", label: "Recover Nora’s phone first", to: "coffee-station" },
+        { id: "alice", label: "Help Alice arrange a birthday surprise", to: "coffee-together" },
+      ],
+    },
+    {
+      id: "coffee-together", chapter: "birthday", place: "The café", checkpoint: true,
+      body: [
+        "Alice calls Grandpa and invites him to the café at six. Nora borrows your phone to reach the cab driver. While they wait, Rose, who had been at the next table, returns to retrieve the scarf she left on the chair.",
+        "Alice asks if she can borrow the back table for the cake. Rose was going to ask for the same table to show her repair workshop model. Together they agree to share it, with the model put away before dinner.",
+        "By the time the cab arrives, Nora has fifteen minutes to get to her train. She checks her ticket and looks at you.",
+        { speaker: "Nora", line: "I can make it if I leave now. Want to walk with me?" },
+      ],
+      choices: [
+        { id: "station", label: "Ask Nora to take the later train so you can talk", to: "coffee-next-train" },
+        { id: "table", label: "Stay and help set up the birthday table", to: "coffee-shared-table" },
+      ],
+    },
+    {
+      id: "coffee-next-train", chapter: "station", ending: "last-train",
+      body: [
+        "At the station, Nora looks at the departure board, then at you. After a moment she steps away from the train and checks the next service.",
+        { speaker: "Nora", line: "There's another at nine. I can change the ticket, but I'll miss the person meeting me at the other end." },
+        "She sends a message, buys a new ticket, and sits on the bench. You buy two coffees at the kiosk.",
+        { speaker: "You", line: "Can we talk about September?" },
+        "For forty minutes you do. You don't settle everything. Before boarding, she writes her new address on the back of your receipt and asks you to call her on Sunday.",
+        "That evening you walk past the café. The back table is occupied, and the two cups from this morning are gone. You keep walking, folding the receipt into your pocket.",
+      ],
+    },
+    {
+      id: "coffee-shared-table", chapter: "dinner", ending: "shared-table",
+      body: [
+        "You help Alice and Rose move the back table. Nora gives you a quick hug and catches her train. Her cup is still warm when you return to the window.",
+        "At six, Grandpa opens his card. Alice's dad arrives to collect her, and Rose is packing away the cardboard storefront. Alice asks them both to stay. Five chairs crowd around the table.",
+        "Grandpa mentions the radio he hasn't been able to fix. Rose writes the address of her first repair session on a paper napkin. Alice's dad says he can bring the radio next Saturday. Grandpa says he'll come too.",
+        "Your phone lights up. Nora has sent a photograph of the passing countryside and a message: 'I'm glad I saw you.' You type a reply, then Alice slides a slice of cake toward you. You tell Nora you'll call tomorrow.",
+      ],
+    },
+    {
+      id: "coffee-card-later", chapter: "dinner", ending: "closed-door",
+      body: [
+        "You make it to work on time. Your presentation goes well. When somebody asks what you're doing after work, you say you haven't decided.",
+        "On your way home, you stop at the café. The baker hands you the birthday card Alice left behind.",
+        { speaker: "Café owner", line: "Her dad picked her up. She asked me to keep this in case her grandpa came in." },
+        "The baker says Grandpa never came in. Alice had left before he could help her call. You can still see the paper crown through the gap in the envelope.",
+        "You ask the baker to keep it safe until Alice returns. You call Nora from the pavement. This time, you leave a message.",
+      ],
+    },
+    {
+      id: "coffee-last-call", chapter: "shop", place: "The train platform", checkpoint: true,
+      body: [
+        "Rose takes your number and boards the train. You step aside and call Nora. It goes to voicemail, then she rings back.",
+        { speaker: "Nora", line: "I'm at the station now. I was starting to think you didn't want to see me." },
+        "You have time to catch your train or take the footbridge to hers. Rose waves through the window, the cardboard model on her knees.",
+      ],
+      choices: [
+        { id: "station", label: "Cross the footbridge and find Nora", to: "coffee-phone-platform" },
+        { id: "work", label: "Tell Nora you'll call tonight, then board", to: "coffee-proposal" },
+      ],
+    },
+    {
+      id: "coffee-phone-platform", chapter: "station", place: "Platform 2",
+      body: [
+        "Nora sees you coming over the footbridge and sets her suitcase down. She looks relieved. Your train leaves on the other platform.",
+        { speaker: "Nora", line: "You came. I didn't think you would." },
+        "There is no time for the conversation she wanted over coffee. She holds her ticket between her fingers.",
+        { speaker: "You", line: "I wish I'd called sooner." },
+        "The conductor opens the doors. You can ask her to wait for the next train or let her go.",
+      ],
+      choices: [
+        { id: "wait", label: "Ask her to stay for another coffee", to: "coffee-next-train" },
+        { id: "goodbye", label: "Wish her a safe journey", to: "coffee-phone-goodbye" },
+      ],
+    },
+    {
+      id: "coffee-phone-goodbye", chapter: "dinner", ending: "phone-goodbye",
+      body: [
+        "Nora hugs you before boarding. She asks you to call sometime, then disappears behind the closing doors. You stand on the platform until her train is out of sight.",
+        "At lunch, Rose texts you a photograph of the storefront model. She has found someone else to help with the proposal. You wish her luck.",
+        "That evening, you take out the cup sleeve the café owner saved for you and finally make the call.",
       ],
     },
   ],

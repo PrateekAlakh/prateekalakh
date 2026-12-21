@@ -292,3 +292,199 @@
 .be #be-now {
   scroll-margin-top: 96px;
 }
+
+[data-theme="light"] .be-title,
+[data-theme="light"] .be-chapter,
+[data-theme="light"] .be-prose {
+  color: var(--ink);
+}
+
+[data-theme="light"] .be .be-primary {
+  color: #fff8ef;
+}
+
+.be-timeline-panel {
+  max-width: 100%;
+}
+
+.be-timeline-panel > .be-note {
+  max-width: 42rem;
+}
+
+.be-timeline,
+.be-timeline-branches {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.be-timeline {
+  margin-block: 1.75rem;
+}
+
+.be-timeline-moment {
+  position: relative;
+}
+
+.be-timeline-card {
+  display: grid;
+  justify-items: start;
+  gap: 0.45rem;
+  max-width: 34rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 0.75rem;
+}
+
+.be-timeline-card strong {
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.be-timeline-card p {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.be-timeline-choice {
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.be-timeline-detail,
+.be-timeline-hidden {
+  color: var(--dim);
+  font-size: 0.8rem;
+}
+
+.be-timeline-hidden {
+  border-inline-start: 2px dashed var(--line);
+  padding-inline-start: 0.6rem;
+}
+
+.be-timeline-tag {
+  font-size: 0.75rem;
+  font-weight: 650;
+  color: var(--accent-soft);
+}
+
+.be-timeline-card.is-current {
+  border-color: var(--accent);
+}
+
+.be-timeline-card.is-ending {
+  background: var(--bg);
+  border-color: var(--accent-soft);
+}
+
+.be-timeline .be-timeline-card button {
+  padding: 0.45rem 0.8rem;
+  border-radius: 0.45rem;
+  font-size: 0.85rem;
+  min-height: 40px;
+}
+
+.be-timeline-branches {
+  position: relative;
+  padding-inline-start: clamp(0.85rem, 3vw, 2rem);
+  margin-inline-start: 0.85rem;
+  border-inline-start: 1px solid var(--dim);
+}
+
+.be-timeline-branches > .be-timeline-moment {
+  padding-block-start: 1.25rem;
+}
+
+.be-timeline-branches > .be-timeline-moment::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(-1 * clamp(0.85rem, 3vw, 2rem));
+  top: 2.5rem;
+  width: clamp(0.85rem, 3vw, 2rem);
+  border-top: 1px solid var(--dim);
+}
+
+.be-timeline-panel > .be-chapter {
+  margin-top: 1rem;
+  scroll-margin-top: 9rem;
+}
+
+.be-timeline-viewport {
+  overflow: auto;
+  padding: 0.25rem 0.25rem 1rem;
+}
+
+@media (min-width: 801px) {
+  .be-timeline {
+    display: flex;
+    justify-content: center;
+    min-width: max-content;
+  }
+
+  .be-timeline-moment {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .be-timeline-card {
+    width: 15rem;
+    max-width: none;
+  }
+
+  .be-timeline-branches {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+    padding: 1.5rem 0 0;
+    margin: 0;
+    border: 0;
+  }
+
+  .be-timeline-branches::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    height: 1.5rem;
+    border-left: 1px solid var(--dim);
+  }
+
+  .be-timeline-branches > .be-timeline-moment {
+    padding: 1.25rem 0.5rem 0;
+  }
+
+  .be-timeline-branches > .be-timeline-moment::before {
+    inset: 0 0 auto;
+    width: auto;
+    height: 1.25rem;
+    border: 0;
+    border-top: 1px solid var(--dim);
+  }
+
+  .be-timeline-branches > .be-timeline-moment:first-child::before {
+    left: 50%;
+    border-left: 1px solid var(--dim);
+  }
+
+  .be-timeline-branches > .be-timeline-moment:last-child::before {
+    right: 50%;
+    border-right: 1px solid var(--dim);
+  }
+
+  .be-timeline-branches > .be-timeline-moment:not(:first-child):not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    height: 1.25rem;
+    border-left: 1px solid var(--dim);
+  }
+
+  .be-timeline-branches > .be-timeline-moment:only-child::before {
+    border-top: 0;
+    border-right: 0;
+  }
+}

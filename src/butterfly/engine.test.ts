@@ -798,3 +798,84 @@ test("echo choices stay hidden until that person was met before", () => {
   assert.equal(hidden.includes("s-echo"), false);
   assert.equal(shown.includes("s-echo"), true);
 });
+
+test("the live voicemail story has a valid graph and every ending is reachable", async () => {
+  const { morning } = await import("./story/morning.ts");
+  assert.deepEqual(validateStory(morning).errors, []);
+
+  const endings = new Set<string>();
+  const explore = (run: ReturnType<typeof startRun>) => {
+    if (run.endingId) {
+      endings.add(run.endingId);
+      return;
+    }
+    const choices = availableChoices(morning, run, emptyDiscoveries());
+    assert.ok(choices.length, run.nodeId);
+    for (const choice of choices) {
+      explore(choose(morning, run, choice.id, emptyDiscoveries()));
+    }
+  };
+  explore(startRun(morning));
+  assert.deepEqual([...endings].sort(), morning.endings.map((ending) => ending.id).sort());
+});
+
+test("the live story's crossover and missed opportunities lead to separate endings", async () => {
+  const { morning } = await import("./story/morning.ts");
+  const routes = [
+    { choices: ["down", "alice", "alice", "table"], ending: "shared-table" },
+    { choices: ["down", "alice", "alice", "station"], ending: "last-train" },
+    { choices: ["call", "work"], ending: "closed-door" },
+    { choices: ["work", "call", "station", "goodbye"], ending: "phone-goodbye" },
+    { choices: ["down", "phone", "again"], ending: "thursdays" },
+    { choices: ["down", "walk", "again"], ending: "still-love" },
+  ];
+  for (const route of routes) {
+    assert.equal(walk(morning, route.choices).endingId, route.ending);
+  }
+
+  const original = walk(morning, routes[0].choices);
+  const branch = branchFromCheckpoint(original.checkpoints, "coffee-together");
+  assert.ok(branch);
+  assert.equal(choose(morning, branch, "station", emptyDiscoveries()).endingId, "last-train");
+  assert.equal(original.endingId, "shared-table");
+});
+
+test("timeline branches show only visited choices and preserve divergent and unfinished runs", async () => {
+  const { morning } = await import("./story/morning.ts");
+  const { buildTimeline, rememberTimeline, replayMoment } = await import("./timeline.ts");
+  const save = emptySave();
+  const original = walk(morning, ["down", "phone", "again"]);
+  // A legacy archive has checkpoints and an ending but no full history.
+  save.archives = [{ endingId: original.endingId, at: 1, checkpoints: original.checkpoints }];
+  save.active = walk(morning, ["down", "walk"]);
+  const restored = parseSave(serializeSave(save), morning);
+  const [root] = buildTimeline(morning, restored);
+  assert.equal(root.children.length, 1);
+  const cafe = root.children[0];
+  assert.deepEqual(cafe.children.map((moment) => moment.nodeId), ["coffee-station", "coffee-table"]);
+  assert.equal(cafe.children[0].children[0].endingId, "thursdays");
+  assert.equal(cafe.children[1].current, true);
+  assert.equal(cafe.children[1].children.length, 0);
+
+  const branch = replayMoment(morning, restored, cafe);
+  assert.ok(branch);
+  restored.archives = rememberTimeline(morning, restored.archives, restored.active!);
+  restored.active = choose(morning, branch, "alice", emptyDiscoveries());
+  const [updated] = buildTimeline(morning, parseSave(serializeSave(restored), morning));
+  assert.deepEqual(updated.children[0].children.map((moment) => moment.nodeId),
+    ["coffee-station", "coffee-table", "coffee-interruption"]);
+  assert.equal(updated.children[0].children[2].current, true);
+});
+
+test("the timeline can replay a visited decision without an original checkpoint", async () => {
+  const { morning } = await import("./story/morning.ts");
+  const { buildTimeline, replayMoment } = await import("./timeline.ts");
+  const save = emptySave();
+  save.active = walk(morning, ["work", "call", "station"]);
+  const [root] = buildTimeline(morning, save);
+  const station = root.children[0].children[0].children[0];
+  assert.equal(station.nodeId, "coffee-phone-platform");
+  const replay = replayMoment(morning, save, station);
+  assert.ok(replay);
+  assert.equal(choose(morning, replay, "goodbye", emptyDiscoveries()).endingId, "phone-goodbye");
+});

@@ -246,11 +246,12 @@ function validArchives(value: Archive[] | undefined, nodes: Map<string, Narrativ
   if (!Array.isArray(value)) return [];
   const archives: Archive[] = [];
   for (const item of value) {
-    if (!item || !endings.has(item.endingId) || typeof item.at !== "number" || !Array.isArray(item.checkpoints)) continue;
+    if (!item || (item.endingId !== null && !endings.has(item.endingId)) || typeof item.at !== "number" || !Array.isArray(item.checkpoints)) continue;
     const checkpoints = item.checkpoints.filter((point) => point && nodes.has(point.nodeId) && Array.isArray(point.history));
-    archives.push({ endingId: item.endingId, at: item.at, checkpoints });
+    const history = Array.isArray(item.history) ? item.history.filter((entry) => entry && nodes.has(entry.nodeId)) : undefined;
+    archives.push({ endingId: item.endingId, at: item.at, checkpoints, history });
   }
-  return archives.slice(-12);
+  return archives;
 }
 
 export function branchFromCheckpoint(checkpoints: RunSnapshot[], nodeId: string): Run | null {

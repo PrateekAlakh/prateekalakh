@@ -145,7 +145,8 @@ export interface Preferences {
 }
 
 export interface Archive {
-  endingId: string;
+  endingId: string | null;
+  history?: HistoryEntry[];
   at: number;
   checkpoints: RunSnapshot[];
 }

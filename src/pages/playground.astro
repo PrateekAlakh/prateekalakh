@@ -1,0 +1,175 @@
+---
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="Playground" description="Three interactive experiments by Prateek Alakh.">
+  <header class="page-hero playground-hero">
+    <h1>Playground</h1>
+    <p class="lede">Little things I made for the fun of it.</p>
+  </header>
+
+  <div class="project-grid">
+    <article class="project" aria-labelledby="butterfly-title">
+      <div class="preview">
+        <img src="/playground/butterfly.webp" alt="A colourful butterfly with three diverging paths" width="960" height="720" />
+        <div class="project-actions">
+          <a class="project-action" href="/butterfly-effect">Play the story</a>
+          <a class="project-action secondary" href="/butterfly-effect#about">About the story</a>
+        </div>
+      </div>
+      <h2 id="butterfly-title">The Butterfly Effect</h2>
+    </article>
+
+    <article class="project" aria-labelledby="curiosity-title">
+      <div class="preview">
+        <img src="/playground/curiosity.webp" alt="A question mark, a magnifying glass and a ringed planet" width="960" height="720" />
+        <div class="project-actions">
+          <a class="project-action" href="/curiosity">Surprise me</a>
+        </div>
+      </div>
+      <h2 id="curiosity-title">The Curiosity Machine</h2>
+    </article>
+
+    <article class="project" aria-labelledby="bubbles-title">
+      <div class="preview">
+        <img src="/playground/bubbles.webp" alt="Rainbow coloured soap bubbles, one bursting into droplets" width="960" height="720" />
+        <div class="project-actions">
+          <button class="project-action" type="button" id="playground-bubbles">Pop some bubbles</button>
+          <a class="project-action secondary" href="/built/bubbles">How it works</a>
+        </div>
+      </div>
+      <h2 id="bubbles-title">Pop Some Bubbles</h2>
+    </article>
+  </div>
+</Base>
+
+<script>
+  import { startBubbles } from "../../public/pop-bubbles.js";
+
+  document.getElementById("playground-bubbles")?.addEventListener("click", () => startBubbles());
+</script>
+
+<style>
+  .playground-hero {
+    padding-block: clamp(3rem, 7vw, 5rem) 2.5rem;
+    text-align: center;
+  }
+
+  .playground-hero h1 {
+    margin-inline: auto;
+    font-size: clamp(3rem, 7vw, 5.25rem);
+    letter-spacing: -0.06em;
+    line-height: 1;
+  }
+
+  .playground-hero .lede {
+    margin: 0.9rem auto 0;
+    font-size: 1.1rem;
+  }
+
+  .project-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: clamp(1.25rem, 3vw, 2rem);
+    padding-bottom: clamp(3rem, 8vw, 6rem);
+  }
+
+  .project {
+    min-width: 0;
+  }
+
+  .preview {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    background: var(--surface);
+  }
+
+  .preview img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    transition: transform 240ms ease;
+  }
+
+  .project h2 {
+    margin: 0.8rem 0 0;
+    font-size: clamp(1.2rem, 2vw, 1.55rem);
+    font-weight: 650;
+    text-align: center;
+    letter-spacing: -0.035em;
+  }
+
+  .project-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.8rem;
+    background: var(--surface);
+  }
+
+  .project-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.65rem 0.95rem;
+    background: var(--ink);
+    color: var(--bg);
+    border: 1px solid var(--ink);
+    border-radius: 0.5rem;
+    font: 600 0.9rem/1.25 Outfit, sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .project-action.secondary {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--surface-border);
+  }
+
+  .project-action:hover {
+    border-color: var(--accent);
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .project-actions {
+      position: absolute;
+      inset: 0;
+      align-content: center;
+      background: rgb(0 0 0 / 48%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms ease;
+    }
+
+    .project:is(:hover, :focus-within) .project-actions {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .project:is(:hover, :focus-within) img {
+      transform: scale(1.035);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .preview img,
+    .project-actions {
+      transition: none;
+    }
+
+    .project:is(:hover, :focus-within) img {
+      transform: none;
+    }
+  }
+</style>
