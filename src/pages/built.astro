@@ -24,54 +24,31 @@ const work = [
   },
 ];
 
-const personal = [
-  {
-    title: "The Butterfly Effect",
-    copy: "An interactive narrative where ordinary decisions lead to extraordinary consequences. Explore interconnected timelines, uncover hidden truths and discover how differently your story could unfold.",
-    href: "/butterfly-effect",
-    cue: "Begin your story",
-    about: "/butterfly-effect#about",
-    tags: "Interactive storytelling · Narrative engine · Branching timelines · Client-side experience",
-  },
-  {
-    title: "Pop Some Bubbles",
-    copy: "An interactive little experiment that lets bubbles take over your screen, without taking over your website.",
-    href: "/built/bubbles",
-    cue: "Read the story",
-  },
-  {
-    title: "The Curiosity Machine",
-    copy: "One question at a time. Surprising facts, odd choices, and a few puzzles, whenever you feel like wandering.",
-    href: "/curiosity",
-    cue: "Surprise me",
-  },
-];
 ---
 
 <Base
   title="Things I've Built"
-  description="A collection of ideas, projects and experiments."
+  description="Cloud engineering projects across asset management, governance, security, and FinOps."
 >
   <header class="page-hero">
     <p class="eyebrow">Things I've Built</p>
     <h1 class="wide-title">
-      A collection of ideas,<br />
-      projects and experiments.
+      Building platforms for<br />
+      the cloud.
     </h1>
     <div class="lede">
       <p>
-        Some of these come from work, and some are personal. Each one is a short introduction, not the whole story.
+        A look at the challenges, engineering decisions, and outcomes behind my work in cloud infrastructure.
       </p>
     </div>
   </header>
 
-  <section class="section" aria-labelledby="work-label">
-    <h2 id="work-label" class="group-label">From work</h2>
+  <section class="work-grid section" aria-label="Work projects">
     {
       work.map((item) => (
         <article class="story">
           <a class="story-card" href={item.href}>
-            <h3>{item.title}</h3>
+            <h2>{item.title}</h2>
             <p>{item.copy}</p>
             <span class="story-more">Read the story</span>
           </a>
@@ -79,30 +56,6 @@ const personal = [
       ))
     }
 
-    <h2 class="group-label">Away from work</h2>
-    {
-      personal.map((item) => (
-        <article class="story">
-          {item.about ? (
-            <div class="story-card">
-              <h3>{item.title}</h3>
-              <p>{item.copy}</p>
-              <p class="story-tags">{item.tags}</p>
-              <div class="story-actions">
-                <a class="story-more" href={item.href}>{item.cue}</a>
-                <a class="story-more" href={item.about}>About the experience</a>
-              </div>
-            </div>
-          ) : (
-            <a class="story-card" href={item.href}>
-              <h3>{item.title}</h3>
-              <p>{item.copy}</p>
-              <span class="story-more">{item.cue ?? "Read the story"}</span>
-            </a>
-          )}
-        </article>
-      ))
-    }
   </section>
 
   <a class="pager" href="/explored">
@@ -110,3 +63,47 @@ const personal = [
     <span>Things I've Explored</span>
   </a>
 </Base>
+
+<style>
+  .work-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 1rem;
+    padding-top: 0.5rem;
+  }
+
+  .story {
+    max-width: none;
+    display: flex;
+    padding: 0;
+    border: 0;
+  }
+
+  .story-card {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    margin: 0;
+    padding: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+  }
+
+  .story-card:is(:hover, :focus-visible) {
+    background: var(--surface);
+    border-color: var(--accent-soft);
+  }
+
+  .story-card h2 {
+    margin: 0 0 0.75rem;
+    font-weight: 650;
+    font-size: clamp(1.3rem, 2.5vw, 1.85rem);
+    line-height: 1.2;
+    letter-spacing: -0.04em;
+  }
+
+  .story-card p {
+    flex: 1;
+  }
+</style>

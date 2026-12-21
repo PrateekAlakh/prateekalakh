@@ -11,9 +11,11 @@ import Base from "../layouts/Base.astro";
     <h1>When there is something worth saying.</h1>
   </header>
 
-  <section class="prose" aria-labelledby="dry-runs">
-    <h2 id="dry-runs"><a href="/notes/cmdb-dry-runs">What a CMDB dry run should show you</a></h2>
-    <p>How to review proposed cloud inventory changes before writing them to ServiceNow.</p>
+  <section class="notes-list" aria-label="Notes">
+    <a class="note-link" href="/notes/cmdb-dry-runs">
+      <h2>What a CMDB dry run should show you</h2>
+      <p>How to review proposed cloud inventory changes before writing them to ServiceNow.</p>
+    </a>
   </section>
 
   <a class="pager" href="/contact">
@@ -21,3 +23,35 @@ import Base from "../layouts/Base.astro";
     <span>Get in Touch</span>
   </a>
 </Base>
+
+<style>
+  .notes-list {
+    max-width: 42rem;
+    margin-block: 1rem 3rem;
+  }
+
+  .note-link {
+    display: block;
+    padding: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    background: var(--surface);
+    text-decoration: none;
+  }
+
+  .note-link:is(:hover, :focus-visible) {
+    border-color: var(--accent-soft);
+  }
+
+  .note-link h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.5rem;
+    letter-spacing: -0.035em;
+  }
+
+  .note-link p {
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+</style>

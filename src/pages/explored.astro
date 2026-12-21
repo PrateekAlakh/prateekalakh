@@ -16,9 +16,9 @@ import Base from "../layouts/Base.astro";
     </div>
   </header>
 
-  <div class="chapters section">
+  <div class="explore-grid section">
     <section>
-      <p class="kicker">01 · Experiences</p>
+      <p class="kicker">Experiences</p>
       <h2>For the thrill of trying.</h2>
       <div class="prose">
         <p>
@@ -28,7 +28,7 @@ import Base from "../layouts/Base.astro";
     </section>
 
     <section>
-      <p class="kicker">02 · Outdoors</p>
+      <p class="kicker">Outdoors</p>
       <h2>There's always another trail.</h2>
       <div class="prose">
         <p>
@@ -38,7 +38,7 @@ import Base from "../layouts/Base.astro";
     </section>
 
     <section>
-      <p class="kicker">03 · Stories & worlds</p>
+      <p class="kicker">Stories & worlds</p>
       <h2>A thousand worlds to explore.</h2>
       <div class="prose">
         <p>
@@ -48,8 +48,30 @@ import Base from "../layouts/Base.astro";
     </section>
   </div>
 
-  <a class="pager" href="/notes">
+  <a class="pager" href="/playground">
     <small>Next</small>
-    <span>Notes</span>
+    <span>Playground</span>
   </a>
 </Base>
+
+<style>
+  .explore-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1rem;
+  }
+
+  .explore-grid section {
+    padding: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    background: var(--surface);
+  }
+
+  .explore-grid h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.55rem;
+    letter-spacing: -0.035em;
+    line-height: 1.2;
+  }
+</style>

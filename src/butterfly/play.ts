@@ -1,6 +1,5 @@
 import {
   availableChoices,
-  branchFromCheckpoint,
   choose,
   emptySave,
   meets,
@@ -12,7 +11,8 @@ import {
 } from "./engine.ts";
 import { morning as story } from "./story/morning.ts";
 import { revealProse } from "./reveal.ts";
-import type { NarrativeNode, Run, RunSnapshot, SaveFile } from "./types.ts";
+import type { NarrativeNode, Run, SaveFile } from "./types.ts";
+import { buildTimeline, rememberTimeline, replayMoment, type TimelineMoment } from "./timeline.ts";
 
 const storageKey = "butterfly-effect-712-v1";
 const nodes = storyMap(story);
@@ -70,8 +70,7 @@ export function mount(root: HTMLElement) {
   function settle(run: Run) {
     if (!run.endingId) return;
     save.discoveries = noteDiscoveries(run, save.discoveries);
-    save.archives.push({ endingId: run.endingId, at: Date.now(), checkpoints: run.checkpoints });
-    save.archives = save.archives.slice(-12);
+    save.archives = rememberTimeline(story, save.archives, run);
     if (!save.completed.some((item) => item.endingId === run.endingId)) {
       save.completed.push({ endingId: run.endingId, at: Date.now() });
     }
@@ -85,6 +84,21 @@ export function mount(root: HTMLElement) {
     lastScene = scene;
     shell.dataset.size = save.preferences.size;
     shell.replaceChildren();
+    if (panel === "map") {
+      const map = document.createElement("section");
+      map.className = "be-panel be-timeline-panel";
+      const close = button(screen === "gate" ? "Close the map" : "Back to the story", () => {
+        panel = null;
+        render();
+      });
+      map.append(close);
+      renderMap(map);
+      shell.append(map);
+      const heading = map.querySelector("h2");
+      heading?.focus({ preventScroll: true });
+      heading?.scrollIntoView({ block: "start", behavior: "instant" });
+      return;
+    }
     if (screen === "gate" || !save.active) renderGate();
     else if (save.active.endingId) renderEnding(save.active, animate);
     else renderStory(save.active, animate);
@@ -133,7 +147,7 @@ export function mount(root: HTMLElement) {
       );
     }
     const begin = button(save.active || save.discoveries.endings.length ? "Start another morning" : "Begin your story", () => {
-      if (save.active && !save.active.endingId && !window.confirm("Start a new morning? This unfinished one will be replaced. Finished mornings stay.")) return;
+      if (save.active) save.archives = rememberTimeline(story, save.archives, save.active);
       save.preferences.name = input.value.trim().slice(0, 40);
       save.active = startRun(story);
       screen = "play";
@@ -144,7 +158,7 @@ export function mount(root: HTMLElement) {
     if (!save.active || save.active.endingId) begin.classList.add("be-primary");
     actions.append(begin);
 
-    if (save.discoveries.endings.length) {
+    if (save.active || save.archives.length || save.discoveries.endings.length) {
       actions.append(
         button("Explore discovered paths", () => {
           panel = "map";
@@ -155,18 +169,6 @@ export function mount(root: HTMLElement) {
 
     const tools = renderTools(false);
     shell.append(chapter, title, line, caution, name, actions, tools, statusLine());
-    if (panel === "map") {
-      const map = document.createElement("section");
-      map.className = "be-panel";
-      map.append(
-        button("Close the map", () => {
-          panel = null;
-          render();
-        }),
-      );
-      renderMap(map);
-      shell.append(map);
-    }
     if (memoryOnly) shell.append(el("p", "be-status", "Progress can’t be retained in this browser."));
   }
 
@@ -283,7 +285,6 @@ export function mount(root: HTMLElement) {
     });
     panelRoot.append(close);
     if (panel === "journal") renderJournal(panelRoot, node);
-    if (panel === "map") renderMap(panelRoot);
     shell.append(panelRoot);
     close.focus();
   }
@@ -302,73 +303,74 @@ export function mount(root: HTMLElement) {
   }
 
   function renderMap(panelRoot: HTMLElement) {
-    panelRoot.append(el("h2", "be-chapter", "Story map"));
-    panelRoot.append(el("p", "be-note", "Your finished mornings stay here. Return to any discovered checkpoint to try another choice."));
-    const list = document.createElement("ol");
-    list.className = "be-map";
-    for (const chapter of story.chapters) {
-      const seen = save.discoveries.nodes.some((id) => nodes.get(id)?.chapter === chapter.id);
+    panelRoot.classList.add("be-timeline-panel");
+    const heading = el("h2", "be-chapter", "Your timelines");
+    heading.tabIndex = -1;
+    panelRoot.append(heading);
+    panelRoot.append(el("p", "be-note", "Follow the choices you’ve made. Select a moment to return there and try a different choice. Unvisited paths stay hidden."));
+
+    const roots = buildTimeline(story, save);
+    if (!roots.length) {
+      panelRoot.append(el("p", "be-note", "Begin a morning to reveal your first moment."));
+      return;
+    }
+
+    function renderMoment(moment: TimelineMoment, parent?: TimelineMoment): HTMLElement {
+      const node = nodes.get(moment.nodeId)!;
+      const chapter = story.chapters.find((item) => item.id === node.chapter);
+      const ending = story.endings.find((item) => item.id === moment.endingId);
       const item = document.createElement("li");
-      if (!seen) {
-        item.textContent = "Still unopened.";
+      item.className = "be-timeline-moment";
+
+      const card = document.createElement("div");
+      card.className = "be-timeline-card";
+      if (moment.current) card.classList.add("is-current");
+      if (ending) card.classList.add("is-ending");
+      if (moment.choiceLabel) card.append(el("p", "be-timeline-choice", moment.choiceLabel));
+      card.append(el("strong", "", ending?.title ?? chapter?.title ?? "A moment"));
+      const details = [node.time, node.place].filter(Boolean).join(" · ");
+      if (details && !ending) card.append(el("p", "be-timeline-detail", details));
+      if (moment.current) card.append(el("span", "be-timeline-tag", "You are here"));
+      if (ending) {
+        card.append(el("span", "be-timeline-tag", "Ending discovered"));
+        if (parent) card.append(button("Revisit final choice", () => openMoment(parent)));
       } else {
-        item.append(el("strong", "", chapter.title));
-        const points = checkpointsIn(chapter.id);
-        if (points.length) {
-          const inner = document.createElement("ul");
-          for (const point of points) {
-            const row = document.createElement("li");
-            const place = nodes.get(point.snapshot.nodeId);
-            row.append(document.createTextNode(place?.place || place?.time || "A place you stood."));
-            row.append(
-              button("Return here", () => {
-                const branched = branchFromCheckpoint(point.checkpoints, point.snapshot.nodeId);
-                if (!branched) return;
-                save.active = branched;
-                screen = "play";
-                panel = null;
-                persist();
-                render();
-              }),
-            );
-            inner.append(row);
-          }
-          item.append(inner);
+        card.append(button("Return here", () => openMoment(moment)));
+        if ((node.choices?.length ?? 0) > moment.children.length) {
+          card.append(el("p", "be-timeline-hidden", "Other paths await"));
         }
       }
-      list.append(item);
-    }
-    panelRoot.append(list);
-    const lived = save.discoveries.endings
-      .map((id) => story.endings.find((ending) => ending.id === id)?.title)
-      .filter((title): title is string => Boolean(title));
-    panelRoot.append(el("h2", "be-chapter", "Endings you’ve lived"));
-    if (!lived.length) panelRoot.append(el("p", "be-note", "Finish a morning and it will be named here."));
-    else {
-      const endings = document.createElement("ul");
-      endings.className = "be-reflect";
-      for (const title of lived) endings.append(el("li", "", title));
-      panelRoot.append(endings);
-    }
-  }
+      item.append(card);
 
-  function checkpointsIn(chapterId: string): { snapshot: RunSnapshot; checkpoints: RunSnapshot[] }[] {
-    const sources: RunSnapshot[][] = [];
-    if (save.active) sources.push(save.active.checkpoints);
-    for (const archive of save.archives) sources.push(archive.checkpoints);
-    const found: { snapshot: RunSnapshot; checkpoints: RunSnapshot[] }[] = [];
-    const used = new Set<string>();
-    for (const checkpoints of sources) {
-      for (const snapshot of checkpoints) {
-        if (nodes.get(snapshot.nodeId)?.chapter !== chapterId) continue;
-        if (!save.discoveries.nodes.includes(snapshot.nodeId) && save.active?.nodeId !== snapshot.nodeId) continue;
-        const key = `${snapshot.nodeId}:${snapshot.history.length}`;
-        if (used.has(key)) continue;
-        used.add(key);
-        found.push({ snapshot, checkpoints });
+      if (moment.children.length) {
+        const children = document.createElement("ul");
+        children.className = "be-timeline-branches";
+        for (const child of moment.children) children.append(renderMoment(child, moment));
+        item.append(children);
       }
+      return item;
     }
-    return found;
+
+    function openMoment(moment: TimelineMoment) {
+      const branched = replayMoment(story, save, moment);
+      if (!branched || branched.endingId) return;
+      if (save.active) save.archives = rememberTimeline(story, save.archives, save.active);
+      save.active = branched;
+      screen = "play";
+      panel = null;
+      persist();
+      render();
+    }
+
+    const tree = document.createElement("ul");
+    tree.className = "be-timeline";
+    for (const root of roots) tree.append(renderMoment(root));
+    const viewport = document.createElement("div");
+    viewport.className = "be-timeline-viewport";
+    viewport.setAttribute("aria-label", "Discovered timeline branches");
+    viewport.tabIndex = 0;
+    viewport.append(tree);
+    panelRoot.append(viewport);
   }
 
   function renderTools(compact: boolean) {
@@ -381,14 +383,12 @@ export function mount(root: HTMLElement) {
           render();
         }),
       );
-      if (save.discoveries.endings.length || save.active.endingId) {
-        bar.append(
-          button("Story map", () => {
-            panel = panel === "map" ? null : "map";
-            render();
-          }),
-        );
-      }
+      bar.append(
+        button("Story map", () => {
+          panel = panel === "map" ? null : "map";
+          render();
+        }),
+      );
     }
     const sizes = document.createElement("div");
     sizes.className = "be-sizes";

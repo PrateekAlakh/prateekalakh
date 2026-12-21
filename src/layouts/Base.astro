@@ -27,13 +27,13 @@ const nav = [
   { href: "/story", label: "My Story" },
   { href: "/built", label: "Things I've Built" },
   { href: "/explored", label: "Things I've Explored" },
-  { href: "/curiosity", label: "Curiosity" },
+  { href: "/playground", label: "Playground" },
   { href: "/notes", label: "Notes" },
   { href: "/contact", label: "Get in Touch" },
 ];
 ---
 
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -47,19 +47,24 @@ const nav = [
     <meta property="og:image" content={imageUrl.href} />
     <meta property="og:image:alt" content={shareImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#070706" />
+    <meta name="theme-color" content="#f7f2e9" />
+    <script is:inline>
+      try {
+        const savedTheme = localStorage.getItem("portfolio-theme");
+        if (savedTheme === "light" || savedTheme === "dark") {
+          document.documentElement.dataset.theme = savedTheme;
+          document.querySelector('meta[name="theme-color"]').content =
+            savedTheme === "light" ? "#f7f2e9" : "#070706";
+        }
+      } catch {
+        // The page default works when browser storage is unavailable.
+      }
+    </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{pageTitle}</title>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
-    <div class="atmosphere" aria-hidden="true">
-      <div class="orb orb-a"></div>
-      <div class="orb orb-b"></div>
-      <div class="grain"></div>
-    </div>
-    <div class="cursor-glow" aria-hidden="true"></div>
-
     <header class="site-header">
       <div class="wrap bar">
         <a class="mark" href="/" aria-label="Prateek Alakh, home">
@@ -74,7 +79,10 @@ const nav = [
             ))
           }
         </nav>
-        <p class="status"><span class="pulse" aria-hidden="true"></span>Always exploring</p>
+        <button class="theme-toggle" type="button" id="theme-toggle" aria-label="Toggle dark theme" aria-pressed="false" hidden>
+          <span class="theme-icon" aria-hidden="true"></span>
+          <span class="theme-label">Dark mode</span>
+        </button>
       </div>
     </header>
 
@@ -104,20 +112,30 @@ const nav = [
     </footer>
 
     <script>
-      const glow = document.querySelector<HTMLElement>(".cursor-glow");
-      const finePointer = window.matchMedia("(pointer: fine)").matches;
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const themeToggle = document.querySelector<HTMLButtonElement>("#theme-toggle");
+      const themeLabel = themeToggle?.querySelector<HTMLElement>(".theme-label");
+      const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
 
-      if (glow && finePointer && !reduceMotion) {
-        window.addEventListener(
-          "pointermove",
-          (event) => {
-            glow.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`;
-          },
-          { passive: true },
-        );
-      } else {
-        glow?.remove();
+      function updateThemeToggle() {
+        const dark = document.documentElement.dataset.theme === "dark";
+        themeToggle?.setAttribute("aria-pressed", String(dark));
+        if (themeLabel) themeLabel.textContent = dark ? "Light mode" : "Dark mode";
+      }
+
+      if (themeToggle) {
+        updateThemeToggle();
+        themeToggle.hidden = false;
+        themeToggle.addEventListener("click", () => {
+          const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+          document.documentElement.dataset.theme = next;
+          if (themeColor) themeColor.content = next === "light" ? "#f7f2e9" : "#070706";
+          updateThemeToggle();
+          try {
+            localStorage.setItem("portfolio-theme", next);
+          } catch {
+            // The toggle still works for the current page.
+          }
+        });
       }
 
       const signal = document.querySelector<HTMLButtonElement>("#first-contact");

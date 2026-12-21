@@ -254,3 +254,22 @@
     flex-direction: column;
   }
 }
+
+[data-theme="light"] .cm-card h2,
+[data-theme="light"] .cm-choice {
+  color: var(--ink);
+}
+
+[data-theme="light"] .cm-choice,
+[data-theme="light"] .cm-dialog {
+  background: var(--surface);
+}
+
+[data-theme="light"] .cm-choice.is-correct {
+  border-color: #a6772d;
+  background: #f5e5c7;
+}
+
+[data-theme="light"] .cm-choice.is-selected.is-miss {
+  border-color: var(--dim);
+}

@@ -3,25 +3,26 @@ import Base from "../layouts/Base.astro";
 
 const doors = [
   {
-    index: "01",
     href: "/story",
     title: "My Story",
     copy: "A short look at how I see things, without turning it into a biography.",
   },
   {
-    index: "02",
     href: "/built",
     title: "Things I've Built",
-    copy: "Work, and a few experiments that were just fun to make.",
+    copy: "Cloud engineering projects and the stories behind them.",
   },
   {
-    index: "03",
     href: "/explored",
     title: "Things I've Explored",
     copy: "New experiences, trails, and worlds worth getting lost in.",
   },
   {
-    index: "04",
+    href: "/playground",
+    title: "Playground",
+    copy: "Interactive stories, curious questions, and experiments just for fun.",
+  },
+  {
     href: "/notes",
     title: "Notes",
     copy: "Short write-ups on things I’ve learned while building and exploring.",
@@ -33,18 +34,17 @@ const doors = [
   title="Prateek Alakh"
   description="Prateek Alakh builds platforms for cloud inventory, governance, security, and cost management, and makes interactive experiments for fun."
 >
-  <section class="hero">
+  <section class="hero home-hero">
     <p class="eyebrow">Prateek Alakh</p>
     <h1>
-      Curiosity takes<br />
-      me <em>places.</em>
+      Curiosity takes me <em>places.</em>
     </h1>
     <div class="lede">
       <p>
         I build platforms for cloud inventory, governance, security, and cost management.
       </p>
       <p>
-        Whether I'm building technology, exploring an unfamiliar place, or learning something new, I like looking beyond the obvious, asking questions, and discovering what's possible.
+        I'm also drawn to unfamiliar places, new ideas, and little experiments.
       </p>
     </div>
     <div class="hero-actions">
@@ -54,30 +54,25 @@ const doors = [
     </div>
   </section>
 
-  <blockquote class="pull">
-    <p>The road not taken is something I want to explore.</p>
-  </blockquote>
-
   <section class="curiosity-invite" aria-labelledby="curiosity-heading">
     <div>
       <p class="eyebrow">The Curiosity Machine</p>
       <h2 id="curiosity-heading">
-        The universe is strange. Humans are interesting. And there's always something new to discover.
+        One question at a time.
       </h2>
       <p>
-        Explore surprising facts, impossible choices, thought experiments and questions you never knew you wanted to answer.
+        Surprising facts, impossible choices, and questions worth a few minutes.
       </p>
     </div>
     <a class="button" href="/curiosity">Surprise me</a>
   </section>
 
   <nav aria-label="Explore">
-    <ol class="doors">
+    <ul class="doors home-doors">
       {
         doors.map((door) => (
           <li>
             <a href={door.href}>
-              <span>{door.index}</span>
               <div>
                 <h2>{door.title}</h2>
                 <p>{door.copy}</p>
@@ -87,6 +82,78 @@ const doors = [
           </li>
         ))
       }
-    </ol>
+    </ul>
   </nav>
 </Base>
+
+<style>
+  .home-hero {
+    text-align: center;
+    padding: clamp(3.5rem, 9vw, 6.5rem) 0 clamp(2.5rem, 6vw, 4rem);
+  }
+
+  .home-hero h1 {
+    max-width: 15ch;
+    margin-inline: auto;
+    font-size: clamp(3rem, 7vw, 5.75rem);
+    line-height: 1.03;
+  }
+
+  .home-hero .lede {
+    margin-inline: auto;
+    max-width: 37rem;
+  }
+
+  .home-hero .hero-actions {
+    justify-content: center;
+    gap: 1rem 1.5rem;
+  }
+
+  .home-hero .button,
+  .curiosity-invite .button {
+    border-radius: 0.625rem;
+    background: var(--ink);
+    color: var(--bg);
+    box-shadow: none;
+  }
+
+  .home-hero .button:hover,
+  .curiosity-invite .button:hover {
+    background: var(--muted);
+  }
+
+  .curiosity-invite {
+    margin: 0 0 2rem;
+    padding: clamp(1.25rem, 4vw, 2rem);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: var(--surface);
+    align-items: center;
+  }
+
+  .curiosity-invite h2 {
+    font-family: Outfit, sans-serif;
+    font-style: normal;
+    font-weight: 650;
+    max-width: none;
+  }
+
+  .home-doors {
+    margin-bottom: 3rem;
+  }
+
+  .home-doors a {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 1.25rem 0;
+  }
+
+  .home-doors h2 {
+    font-size: clamp(1.35rem, 3vw, 1.75rem);
+  }
+
+  @media (max-width: 800px) {
+    .curiosity-invite .button {
+      justify-self: start;
+    }
+  }
+</style>
