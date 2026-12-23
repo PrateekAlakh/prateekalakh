@@ -879,3 +879,20 @@ test("the timeline can replay a visited decision without an original checkpoint"
   assert.ok(replay);
   assert.equal(choose(morning, replay, "goodbye", emptyDiscoveries()).endingId, "phone-goodbye");
 });
+
+
+test("replaying a discovered ending preserves journal details from the latest visited checkpoint", async () => {
+  const { morning } = await import("./story/morning.ts");
+  const { buildTimeline, rememberTimeline, replayMoment } = await import("./timeline.ts");
+  const save = emptySave();
+  const run = walk(morning, ["down", "phone", "again"]);
+  const checkpoint = run.checkpoints.find(point => point.nodeId === "coffee-station");
+  assert.ok(checkpoint);
+  checkpoint.journal.memories.push("The recovered phone");
+  save.archives = rememberTimeline(morning, [], run);
+  const [root] = buildTimeline(morning, save);
+  const ending = root.children[0].children[0].children[0];
+  const replay = replayMoment(morning, save, ending);
+  assert.equal(replay?.endingId, "thursdays");
+  assert.ok(replay?.journal.memories.includes("The recovered phone"));
+});

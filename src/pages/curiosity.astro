@@ -4,19 +4,18 @@ import "../curiosity/curiosity.css";
 ---
 
 <Base
-  title="Curiosity"
+  title="The Curiosity Machine"
   description="The Curiosity Machine. Surprising facts, impossible choices, and questions worth a few quiet minutes."
+  shareImage="/playground/curiosity.webp"
 >
-  <header class="page-hero">
-    <p class="eyebrow"><a href="/playground">Playground</a> · The Curiosity Machine</p>
-    <h1>One question at a time.</h1>
-    <div class="lede">
-      <p>The world is full of interesting things. Let's discover a few.</p>
-    </div>
-  </header>
-
-  <div class="cm-page" id="curiosity-app"></div>
-
+  <section class="cm-experience">
+    <a class="cm-back" href="/playground">← Playground</a>
+    <header class="cm-heading">
+      <h1>The Curiosity Machine<span>.</span></h1>
+      <p>One question at a time. See where your curiosity takes you.</p>
+    </header>
+    <div class="cm-page" id="curiosity-app"></div>
+  </section>
   <script>
     import { startCuriosity } from "../curiosity/machine";
 

@@ -14,197 +14,277 @@ import {
   withCategory,
 } from "./engine";
 import { questions } from "./questions";
-import { achievements, categories, type Achievement, type CategoryId, type Progress, type Question } from "./types";
+import { achievements, categories, type CategoryId, type Progress, type Question } from "./types";
+import { answerExperiment, choiceImage, tourIds, isTourQuestion, questionExperiment } from "./visuals";
+import { choiceScene } from "./visual-catalog";
 
-const notes = [
-  "Well. That took a turn.",
-  "The universe is showing off again.",
-  "File this under: wait, really?",
-  "Curiosity looks good on you.",
-  "One more couldn't hurt.",
-  "Careful. Rabbit holes have good lighting in here.",
-];
+function node<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text = "") {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text) el.textContent = text;
+  return el;
+}
 
-function noteFor(id: string): string {
-  let index = 0;
-  for (const character of id) index = (index + character.charCodeAt(0)) % notes.length;
-  return notes[index];
+function button(text: string, className: string, run: () => void) {
+  const el = node("button", className, text);
+  el.type = "button";
+  el.addEventListener("click", run);
+  return el;
 }
 
 function loadProgress(): Progress {
-  try {
-    return parseProgress(localStorage.getItem(STORAGE_KEY), questions);
-  } catch {
-    return emptyProgress();
-  }
+  try { return parseProgress(localStorage.getItem(STORAGE_KEY), questions); }
+  catch { return emptyProgress(); }
 }
 
 function saveProgress(progress: Progress): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, serializeProgress(progress));
-  } catch {
-    // The machine still works for this visit.
-  }
+  try { localStorage.setItem(STORAGE_KEY, serializeProgress(progress)); }
+  catch { /* The machine still works for this visit. */ }
 }
 
 function categoryLabel(id: CategoryId): string {
-  return categories.find((category) => category.id === id)?.label ?? id;
+  return categories.find(category => category.id === id)?.label ?? id;
 }
 
 export function startCuriosity(root: HTMLElement): void {
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let progress = loadProgress();
-  const requested = questions.find((question) => question.id === window.location.hash.replace("#", ""));
-  if (requested && !inCategory(requested, progress.category)) progress = { ...progress, category: "all" };
-  let current = requested ?? pickQuestion(questions, progress, Math.random);
+  const requested = questions.find(question => question.id === window.location.hash.slice(1));
+  if (requested && !inCategory(requested, progress.category)) progress = withCategory(progress, "all");
+  const interactiveQuestions = tourIds.map(id => questions.find(question => question.id === id)!);
+  let interactive = false;
+  let current = requested ?? nextQuestion();
   let choices = current ? orderChoices(current, Math.random) : [];
-  let revealed = Boolean(current && progress.answers[current.id]);
+  let currentExperiment: HTMLElement | null = current ? questionExperiment(current) : null;
+  let revealExperiment: HTMLElement | null = null;
+  let previewChoice: string | null = null;
 
-  const live = document.createElement("p");
-  live.className = "cm-live";
+  const live = node("p", "cm-live");
   live.setAttribute("aria-live", "polite");
-  root.append(live);
-
-  const filters = document.createElement("div");
-  filters.className = "cm-filters";
-  filters.setAttribute("role", "toolbar");
+  const filters = node("div", "cm-filters");
+  filters.setAttribute("role", "group");
   filters.setAttribute("aria-label", "Categories");
-  root.append(filters);
 
-  const card = document.createElement("article");
-  card.className = "cm-card";
+  const layout = node("div", "cm-layout");
+  const card = node("article", "cm-card");
   card.tabIndex = -1;
-  root.append(card);
+  const sidebar = node("aside", "cm-sidebar");
+  const meta = node("div", "cm-meta");
+  const browse = node("details", "cm-history cm-browse");
+  const trail = node("details", "cm-history");
+  const savedTrail = node("details", "cm-history");
+  const marks = node("details", "cm-marks");
+  browse.innerHTML = '<summary>Browse questions</summary><div class="cm-history-list"></div>';
+  trail.innerHTML = '<summary>Discoveries</summary><div class="cm-history-list"></div>';
+  savedTrail.innerHTML = '<summary>Bookmarks</summary><div class="cm-history-list"></div>';
+  marks.innerHTML = '<summary>Achievements</summary><ul></ul>';
+  sidebar.append(meta, browse, trail, savedTrail, marks);
+  layout.append(card, sidebar);
+  root.append(live, filters, layout);
 
-  const meta = document.createElement("div");
-  meta.className = "cm-meta";
-  root.append(meta);
-
-  const trail = document.createElement("details");
-  trail.className = "cm-history";
-  trail.innerHTML = `<summary>Previously discovered</summary><div class="cm-history-list"></div>`;
-  root.append(trail);
-
-  const marks = document.createElement("details");
-  marks.className = "cm-marks";
-  marks.innerHTML = `<summary>Marks along the way</summary><ul></ul>`;
-  root.append(marks);
-
-  const resetDialog = document.createElement("dialog");
-  resetDialog.className = "cm-dialog";
+  const resetDialog = node("dialog", "cm-dialog");
   resetDialog.innerHTML = `
     <form method="dialog">
       <h2>Clear this trail?</h2>
-      <p>This removes discovered questions, bookmarks, and marks stored in this browser.</p>
+      <p>This removes discovered questions, bookmarks, and achievements stored in this browser.</p>
       <div class="cm-dialog-actions">
-        <button class="button" value="keep" type="submit">Keep them</button>
-        <button class="cm-quiet" value="clear" type="submit">Clear</button>
+        <button class="cm-primary" value="keep" type="submit">Keep them</button>
+        <button class="cm-secondary" value="clear" type="submit">Clear</button>
       </div>
     </form>
   `;
   root.append(resetDialog);
 
-  function say(message: string): void {
-    live.textContent = message;
+  function say(text: string) { live.textContent = text; }
+
+  function pool(): Question[] {
+    return interactive ? interactiveQuestions : questions.filter(question => inCategory(question, progress.category));
   }
 
-  function show(question: Question, nextChoices = orderChoices(question, Math.random)): void {
+  function nextQuestion(previousId?: string): Question | undefined {
+    if (!interactive) return pickQuestion(questions, progress, Math.random, previousId);
+    const previous = interactiveQuestions.findIndex(question => question.id === previousId);
+    const ordered = [...interactiveQuestions.slice(previous + 1), ...interactiveQuestions.slice(0, previous + 1)];
+    return ordered.find(question => question.id !== previousId && !progress.discovered.includes(question.id))
+      ?? ordered.find(question => question.id !== previousId);
+  }
+
+  function scrollToCard() {
+    const bounds = card.getBoundingClientRect();
+    const header = document.querySelector(".site-header")?.getBoundingClientRect().bottom ?? 0;
+    card.focus({ preventScroll: true });
+    if (bounds.top < header + 8 || bounds.top > window.innerHeight - 160) {
+      card.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+  }
+
+  function show(question: Question) {
     current = question;
-    choices = nextChoices;
-    revealed = Boolean(progress.answers[question.id]);
+    previewChoice = null;
+    choices = orderChoices(question, Math.random);
+    currentExperiment = questionExperiment(question);
+    revealExperiment = null;
     const url = new URL(window.location.href);
     url.hash = question.id;
     window.history.replaceState(null, "", url);
     render();
-    if (!reduceMotion) card.focus();
+    scrollToCard();
   }
 
-  function renderFilters(): void {
+  function selectMode(id: CategoryId | "all" | "interactive") {
+    interactive = id === "interactive";
+    progress = withCategory(progress, interactive ? "all" : id as CategoryId | "all");
+    saveProgress(progress);
+    const next = interactive ? nextQuestion() : nextQuestion(current?.id);
+    if (next) show(next);
+    else render();
+  }
+
+  function renderFilters() {
     filters.replaceChildren();
-    const options: Array<{ id: CategoryId | "all"; label: string }> = [{ id: "all", label: "All" }, ...categories];
+    const options: Array<{ id: CategoryId | "all" | "interactive"; label: string }> = [
+      { id: "all", label: "All questions · 105" }, { id: "interactive", label: "Quick tour · 10" }, ...categories,
+    ];
     for (const option of options) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "cm-chip";
-      button.textContent = option.label;
-      button.setAttribute("aria-pressed", String(progress.category === option.id));
-      button.addEventListener("click", () => {
-        progress = withCategory(progress, option.id);
-        saveProgress(progress);
-        const next = pickQuestion(questions, progress, Math.random, current?.id);
-        if (next) show(next);
-        else render();
-      });
-      filters.append(button);
+      const chip = button(option.label, "cm-chip", () => selectMode(option.id));
+      chip.setAttribute("aria-pressed", String(interactive ? option.id === "interactive" : option.id === progress.category));
+      filters.append(chip);
     }
   }
 
-  function renderCard(): void {
+  function renderCard() {
     card.replaceChildren();
     if (!current) {
-      const empty = document.createElement("p");
-      empty.textContent = "Nothing in this category yet.";
-      card.append(empty);
+      card.append(node("p", "", "Nothing in this category yet."));
       return;
     }
-    const answer = progress.answers[current.id];
-    const eyebrow = document.createElement("p");
-    eyebrow.className = "eyebrow";
-    eyebrow.textContent = categoryLabel(current.category);
-    const title = document.createElement("h2");
-    title.textContent = current.prompt;
-    const group = document.createElement("div");
-    group.className = "cm-choices";
+    const question = current;
+    const answer = progress.answers[question.id];
+    const top = node("div", "cm-card-top");
+    const tags = node("div", "cm-tags");
+    tags.append(node("span", "cm-category", categoryLabel(question.category)));
+    tags.append(node("span", "cm-kind", question.type === "subjective" ? "Your choice" : question.type === "logic" ? "Logic puzzle" : "Fact check"));
+    const bookmark = button("", "cm-bookmark", () => {
+      progress = toggleBookmark(progress, question.id, questions);
+      saveProgress(progress);
+      updateBookmark();
+      renderMeta();
+      say(progress.bookmarks.includes(question.id) ? "Bookmarked." : "Bookmark removed.");
+    });
+    function updateBookmark() {
+      const saved = progress.bookmarks.includes(question.id);
+      bookmark.textContent = saved ? "★ Saved" : "☆ Save";
+      bookmark.setAttribute("aria-pressed", String(saved));
+      bookmark.setAttribute("aria-label", saved ? "Remove bookmark" : "Bookmark question");
+    }
+    updateBookmark();
+    const tools = node("div", "cm-card-tools");
+    if (interactive) {
+      const position = interactiveQuestions.findIndex(item => item.id === question.id) + 1;
+      tools.append(node("span", "cm-card-count", `${position} / ${interactiveQuestions.length}`));
+    }
+    tools.append(bookmark);
+    top.append(tags, tools);
+    const title = node("h2", "cm-question", question.prompt);
+    card.append(top, title);
+    if (currentExperiment) card.append(currentExperiment);
+
+    const subjective = question.type === "subjective";
+    const preview = node("section", "cm-scenario-preview");
+    const previewTitle = node("h3", "", "Explore a possibility");
+    const previewText = node("p", "", "Select any option to see how that choice might play out.");
+    preview.append(previewTitle, previewText);
+    preview.setAttribute("aria-live", "polite");
+    const confirm = button(question.category === "everyday-debates" ? "Cast my vote" : "Confirm choice", "cm-primary", () => {
+      if (previewChoice) choose(previewChoice);
+    });
+    confirm.disabled = !previewChoice;
+    const group = node("div", "cm-choices");
     group.setAttribute("role", "group");
     group.setAttribute("aria-label", "Answers");
-
-    for (const choice of choices) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "cm-choice";
-      button.textContent = choice.label;
-      const selected = answer?.choiceId === choice.id;
-      const correct = isObjective(current) && choice.id === current.correctChoiceId;
-      if (revealed && correct) button.classList.add("is-correct");
-      if (revealed && selected) button.classList.add("is-selected");
-      if (revealed && selected && answer?.correct === false) button.classList.add("is-miss");
-      if (revealed) button.disabled = true;
-      button.addEventListener("click", () => choose(choice.id));
-      group.append(button);
+    if (choices.some(choice => choiceImage(question, choice.id))) group.classList.add("cm-illustrated");
+    else if (choices.every(choice => choice.label.length <= 70)) group.classList.add("cm-scene-grid");
+    if (subjective) group.classList.add("cm-subjective");
+    const options: HTMLButtonElement[] = [];
+    function previewOption(choiceId: string) {
+      previewChoice = choiceId;
+      const selected = question.choices.find(choice => choice.id === choiceId);
+      if (!selected) return;
+      previewTitle.textContent = selected.label;
+      previewText.textContent = choiceScene(question, selected)?.[1] ?? selected.label;
+      options.forEach((option, index) => {
+        const active = choices[index].id === choiceId;
+        option.classList.toggle("is-preview", active);
+        option.setAttribute("aria-pressed", String(active));
+      });
+      confirm.disabled = false;
+    }
+    for (const [index, choice] of choices.entries()) {
+      const option = button("", "cm-choice", () => {
+        if (subjective) previewOption(choice.id);
+        else choose(choice.id);
+      });
+      options.push(option);
+      const image = choiceImage(question, choice.id);
+      if (image) {
+        const art = node("img", "cm-choice-art");
+        art.src = image;
+        art.alt = "";
+        art.width = 600;
+        art.height = 800;
+        option.append(art);
+      } else {
+        const scene = choiceScene(question, choice);
+        if (scene) {
+          option.classList.add("cm-symbolic");
+          const art = node("span", "cm-choice-symbol", scene[0]);
+          art.setAttribute("aria-hidden", "true");
+          art.dataset.palette = String(question.choices.findIndex(item => item.id === choice.id));
+          option.append(art);
+        }
+      }
+      if (subjective && !answer) option.setAttribute("aria-pressed", "false");
+      const label = node("span", "cm-choice-label");
+      label.append(node("span", "cm-letter", String.fromCharCode(65 + index)), node("span", "cm-choice-text", choice.label));
+      if (answer) {
+        const selected = answer.choiceId === choice.id;
+        const correct = isObjective(question) && question.correctChoiceId === choice.id;
+        if (correct) {
+          option.classList.add("is-correct");
+          label.append(node("span", "cm-choice-state", selected ? "✓ Correct" : "✓ Answer"));
+        } else if (selected) {
+          option.classList.add(isObjective(question) ? "is-miss" : "is-selected");
+          label.append(node("span", "cm-choice-state", isObjective(question) ? "Your guess" : "Your choice"));
+        }
+        option.disabled = true;
+      }
+      option.append(label);
+      group.append(option);
+    }
+    card.append(group);
+    if (subjective && !answer) {
+      card.append(preview);
+      if (previewChoice) previewOption(previewChoice);
     }
 
-    card.append(eyebrow, title, group);
-
-    if (revealed && answer) {
-      const reveal = document.createElement("div");
-      reveal.className = "cm-reveal";
-      const kicker = document.createElement("p");
-      kicker.className = "kicker";
-      if (!isObjective(current)) kicker.textContent = "No wrong door here.";
-      else if (answer.correct) kicker.textContent = "There it is.";
-      else kicker.textContent = "Lovely guess. Here's the fun part.";
-      const aside = document.createElement("p");
-      aside.className = "cm-note";
-      aside.textContent = noteFor(current.id);
-      const body = document.createElement("p");
-      body.textContent = current.explanation;
-      reveal.append(kicker, aside, body);
-      if (current.followUp) {
-        const extra = document.createElement("p");
-        extra.textContent = current.followUp;
-        reveal.append(extra);
-      }
-      if (current.sources?.length) {
-        const sources = document.createElement("p");
-        sources.className = "cm-sources";
-        sources.append("Further reading: ");
-        current.sources.forEach((source, index) => {
-          if (index > 0) sources.append(", ");
-          const link = document.createElement("a");
+    if (answer) {
+      const reveal = node("section", "cm-reveal");
+      reveal.tabIndex = -1;
+      reveal.setAttribute("aria-label", "Answer explanation");
+      const headline = answer.correct === null ? "Interesting choice." : answer.correct ? "You got it!" : "Surprise!";
+      reveal.append(node("h3", "cm-reveal-title", headline));
+      reveal.classList.add(answer.correct === true ? "is-correct" : answer.correct === false ? "is-miss" : "is-subjective");
+      reveal.append(node("p", "cm-explanation", question.explanation));
+      if (!revealExperiment) revealExperiment = answerExperiment(question, answer.choiceId);
+      if (revealExperiment) reveal.append(revealExperiment);
+      if (question.followUp) reveal.append(node("p", "cm-followup", question.followUp));
+      if (question.sources?.length) {
+        const sources = node("p", "cm-sources", "Further reading: ");
+        question.sources.forEach((source, index) => {
+          if (index) sources.append(" · ");
+          const link = node("a", "", source.title);
           link.href = source.url;
-          link.textContent = source.title;
-          link.rel = "noreferrer";
           link.target = "_blank";
+          link.rel = "noreferrer";
           sources.append(link);
         });
         reveal.append(sources);
@@ -212,125 +292,132 @@ export function startCuriosity(root: HTMLElement): void {
       card.append(reveal);
     }
 
-    const actions = document.createElement("div");
-    actions.className = "cm-actions";
-    const again = document.createElement("button");
-    again.type = "button";
-    again.className = "button";
-    again.textContent = "Surprise me again";
-    again.addEventListener("click", () => {
-      const next = pickQuestion(questions, progress, Math.random, current?.id);
+    const actions = node("div", "cm-actions");
+    const again = button(answer ? "Next question →" : "Skip question →", answer ? "cm-primary" : "cm-secondary", () => {
+      const next = nextQuestion(question.id);
       if (next) show(next);
     });
-    const bookmark = document.createElement("button");
-    bookmark.type = "button";
-    bookmark.className = "cm-quiet";
-    const saved = progress.bookmarks.includes(current.id);
-    bookmark.textContent = saved ? "Bookmarked" : "Bookmark";
-    bookmark.setAttribute("aria-pressed", String(saved));
-    bookmark.addEventListener("click", () => {
-      if (!current) return;
-      progress = toggleBookmark(progress, current.id, questions);
-      saveProgress(progress);
-      say(progress.bookmarks.includes(current.id) ? "Bookmarked." : "Bookmark removed.");
-      render();
-    });
-    actions.append(again, bookmark);
+    actions.append(node("span", "cm-action-note", answer ? "There's always more to discover." : subjective ? "Explore the options, then record your choice." : "Pick the answer you think is right."));
+    if (subjective && !answer) actions.append(confirm);
+    actions.append(again);
     card.append(actions);
   }
 
-  function renderMeta(): void {
-    const score = factualScore(progress);
-    const pool = questions.filter((question) => progress.category === "all" || question.category === progress.category);
-    const seen = pool.filter((question) => progress.discovered.includes(question.id)).length;
-    meta.replaceChildren();
-    const progressLine = document.createElement("p");
-    progressLine.textContent = `${seen} of ${pool.length} discovered here`;
-    if (score.answered > 0) {
-      const facts = document.createElement("span");
-      facts.textContent = ` · ${score.correct} of ${score.answered} settled answers`;
-      progressLine.append(facts);
-    }
-    const clear = document.createElement("button");
-    clear.type = "button";
-    clear.className = "cm-text";
-    clear.textContent = "Clear my trail";
-    clear.addEventListener("click", () => resetDialog.showModal());
-    meta.append(progressLine, clear);
-
-    const list = trail.querySelector<HTMLElement>(".cm-history-list");
-    if (!list) return;
+  function renderHistory(details: HTMLElement, ids: string[], empty: string) {
+    const list = details.querySelector<HTMLElement>(".cm-history-list")!;
     list.replaceChildren();
-    const discovered = questions.filter((question) => progress.discovered.includes(question.id));
-    if (discovered.length === 0) {
-      const none = document.createElement("p");
-      none.textContent = "Questions you answer will wait here.";
-      list.append(none);
-    }
-    for (const question of discovered) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = question.prompt;
-      if (progress.bookmarks.includes(question.id)) button.dataset.saved = "true";
-      button.addEventListener("click", () => {
-        const known = progress.answers[question.id];
-        const nextChoices = orderChoices(question, Math.random);
-        if (known) {
-          nextChoices.sort((a, b) => Number(b.id === known.choiceId) - Number(a.id === known.choiceId));
+    if (ids.length === 0) list.append(node("p", "cm-empty", empty));
+    for (const id of [...ids].reverse()) {
+      const question = questions.find(item => item.id === id);
+      if (!question) continue;
+      const item = button(question.prompt, "cm-history-link", () => {
+        if (interactive && !isTourQuestion(question.id)) interactive = false;
+        if (!inCategory(question, progress.category)) {
+          progress = withCategory(progress, "all");
+          saveProgress(progress);
         }
-        show(question, nextChoices);
+        show(question);
       });
-      list.append(button);
-    }
-
-    const achievementList = marks.querySelector("ul");
-    if (!achievementList) return;
-    achievementList.replaceChildren();
-    const unlocked = achievements.filter((item) => progress.achievements.includes(item.id));
-    if (unlocked.length === 0) {
-      const item = document.createElement("li");
-      item.className = "is-waiting";
-      item.textContent = "Marks show up as you wander. They are not a score.";
-      achievementList.append(item);
-      return;
-    }
-    for (const achievement of unlocked) {
-      const item = document.createElement("li");
-      item.textContent = `${achievement.title}. ${achievement.detail}`;
-      achievementList.append(item);
+      list.append(item);
     }
   }
 
-  function render(): void {
+  function renderMeta() {
+    const selectedPool = pool();
+    const discovered = selectedPool.filter(question => progress.discovered.includes(question.id)).length;
+    const score = factualScore(progress);
+    meta.replaceChildren();
+    const heading = node("h2", "", interactive ? "Quick tour" : progress.category === "all" ? "Your discoveries" : categoryLabel(progress.category));
+    const numbers = node("div", "cm-progress-number");
+    numbers.append(node("strong", "", String(discovered)), node("span", "", ` / ${selectedPool.length}`));
+    const meter = node("progress", "cm-progress");
+    meter.max = selectedPool.length || 1;
+    meter.value = discovered;
+    meter.setAttribute("aria-label", "Questions discovered in this selection");
+    meta.append(heading, numbers, meter);
+    if (interactive) {
+      const steps = node("div", "cm-steps");
+      steps.setAttribute("aria-label", "Tour question selection");
+      interactiveQuestions.forEach((question, index) => {
+        const step = button(String(index + 1), "cm-step", () => show(question));
+        step.setAttribute("aria-label", `Tour question ${index + 1}${progress.discovered.includes(question.id) ? ", discovered" : ""}`);
+        step.setAttribute("aria-pressed", String(current?.id === question.id));
+        step.classList.toggle("is-done", progress.discovered.includes(question.id));
+        steps.append(step);
+      });
+      meta.append(steps);
+    }
+    const stats = node("div", "cm-stats");
+    for (const [label, value] of [
+      ["Total discovered", `${progress.discovered.length}/${questions.length}`],
+      ["Correct answers", `${score.correct}/${score.answered}`],
+      ["Achievements", `${progress.achievements.length}/${achievements.length}`],
+    ]) {
+      const row = node("div", "cm-stat-row");
+      row.append(node("span", "", label), node("strong", "", value));
+      stats.append(row);
+    }
+    meta.append(stats, button("Clear my trail", "cm-text", () => resetDialog.showModal()));
+
+    browse.querySelector("summary")!.textContent = `Browse questions · ${selectedPool.length}`;
+    const browseList = browse.querySelector<HTMLElement>(".cm-history-list")!;
+    browseList.replaceChildren();
+    selectedPool.forEach(question => {
+      const label = progress.discovered.includes(question.id) ? `✓ ${question.prompt}` : question.prompt;
+      const item = button(label, "cm-history-link", () => show(question));
+      if (question.id === current?.id) item.setAttribute("aria-current", "true");
+      browseList.append(item);
+    });
+
+    trail.querySelector("summary")!.textContent = `Discoveries · ${progress.discovered.length}`;
+    savedTrail.querySelector("summary")!.textContent = `Bookmarks · ${progress.bookmarks.length}`;
+    marks.querySelector("summary")!.textContent = `Achievements · ${progress.achievements.length}`;
+    renderHistory(trail, progress.discovered, "Questions you answer will appear here.");
+    renderHistory(savedTrail, progress.bookmarks, "Save a question to revisit it later.");
+    const list = marks.querySelector("ul")!;
+    list.replaceChildren();
+    for (const achievement of achievements) {
+      const earned = progress.achievements.includes(achievement.id);
+      const item = node("li", earned ? "is-earned" : "is-waiting");
+      item.append(node("strong", "", `${earned ? "✓ " : "○ "}${achievement.title}`), node("span", "", achievement.detail));
+      list.append(item);
+    }
+  }
+
+  function render() {
     renderFilters();
     renderCard();
     renderMeta();
   }
 
-  function choose(choiceId: string): void {
-    if (!current || revealed) return;
+  function choose(choiceId: string) {
+    if (!current || progress.answers[current.id]) return;
     const before = new Set(progress.achievements);
     progress = recordAnswer(progress, current, choiceId, questions);
     saveProgress(progress);
-    revealed = true;
     const result = answerResult(current, choiceId);
-    const fresh = achievements
-      .filter((item): item is Achievement => progress.achievements.includes(item.id) && !before.has(item.id))
-      .map((item) => item.title);
-    const lead = result === null ? "Kept. No score on this one." : result ? "There it is." : "Lovely guess.";
-    say(fresh.length ? `${lead} ${fresh.join(", ")}.` : lead);
-    render();
+    const fresh = achievements.filter(item => progress.achievements.includes(item.id) && !before.has(item.id));
+    const message = result === null ? "Choice recorded." : result ? "Correct!" : "Here's the answer.";
+    say(fresh.length ? `${message} Unlocked: ${fresh.map(item => item.title).join(", ")}.` : message);
+    renderCard();
+    renderMeta();
+    const reveal = card.querySelector<HTMLElement>(".cm-reveal");
+    if (reveal) {
+      if (fresh.length) reveal.append(node("p", "cm-unlocked", `✦ ${fresh.map(item => item.title).join(" · ")} unlocked`));
+      reveal.focus({ preventScroll: true });
+      reveal.scrollIntoView({ block: "nearest", behavior: "instant" });
+    }
   }
 
   resetDialog.addEventListener("close", () => {
     if (resetDialog.returnValue !== "clear") return;
     progress = emptyProgress();
+    interactive = false;
     saveProgress(progress);
-    const next = pickQuestion(questions, progress, Math.random);
+    const next = nextQuestion();
     say("Trail cleared.");
     if (next) show(next);
   });
 
   render();
-  if (current && !progress.answers[current.id]) say("A question is ready.");
 }

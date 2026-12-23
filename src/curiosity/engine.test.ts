@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { questions } from "./questions.ts";
+import { choiceScene, scenes } from "./visual-catalog.ts";
 import {
   answerResult,
   bankProblems,
@@ -27,6 +28,17 @@ test("the question bank is large, varied, and internally consistent", () => {
   assert.deepEqual(bankProblems(questions), []);
 });
 
+test("every question has a complete visual scene for each original choice", () => {
+  assert.equal(Object.keys(scenes).length, questions.length);
+  for (const question of questions) {
+    assert.equal(scenes[question.id]?.length, question.choices.length, question.id);
+    for (const choice of question.choices) {
+      const scene = choiceScene(question, choice);
+      assert.ok(scene?.[0].trim() && scene[1].trim(), `${question.id}: ${choice.id}`);
+    }
+  }
+});
+
 test("shuffling choices keeps the correct id attached to the same label", () => {
   const question = questions.find((item) => item.id === "lg-bat-ball");
   assert.ok(question);
@@ -42,6 +54,13 @@ test("new questions are preferred over ones already discovered", () => {
   const next = pickQuestion(questions, progress, () => 0);
   assert.ok(next);
   assert.notEqual(next.id, first.id);
+});
+
+test("skipping an unanswered question selects a different question", () => {
+  const current = questions[0];
+  const next = pickQuestion(questions, emptyProgress(), () => 0, current.id);
+  assert.ok(next);
+  assert.notEqual(next.id, current.id);
 });
 
 test("a category filter stays inside that category", () => {
