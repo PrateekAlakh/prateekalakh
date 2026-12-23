@@ -1,0 +1,43 @@
+---
+import Base from "../layouts/Base.astro";
+import "../just-press-it/game.css";
+import { levels } from "../just-press-it/levels";
+---
+
+<Base title="Just Press It" description="Ten increasingly ridiculous ways to press a button." shareImage="/playground/just-press-it.webp">
+  <section class="just-press-it" id="just-press-it-game">
+    <a class="ib-back" href="/playground">← Playground</a>
+    <header class="ib-heading">
+      <h1>Just Press It<span>.</span></h1>
+      <p>Ten levels. One button. How hard could it be?</p>
+    </header>
+    <nav class="ib-levels" aria-label="Button levels">
+      {levels.map((_, i) => (
+        <button type="button" data-ib-level={i} aria-label={`Level ${i + 1}`} disabled={i !== 0}>{String(i + 1).padStart(2, "0")}</button>
+      ))}
+    </nav>
+    <section class="ib-game" aria-labelledby="ib-title">
+      <header class="ib-game-header">
+        <div>
+          <div class="ib-number" id="ib-number">Level 01 / 10</div>
+          <h2 id="ib-title">{levels[0].title}</h2>
+          <p id="ib-instruction">{levels[0].instruction}</p>
+        </div>
+        <button type="button" class="ib-retry" id="ib-retry" aria-label="Retry this level">↻ Retry</button>
+      </header>
+      <div class="ib-stage" id="ib-stage" aria-label="Play area"></div>
+      <div class="ib-under">
+        <p id="ib-message" role="status">Go on, then.</p>
+        <span id="ib-count">0 / 10 completed</span>
+      </div>
+    </section>
+    <footer class="ib-footer">
+      <p>Your progress is saved on this device.</p>
+      <button type="button" id="ib-reset">Start over</button>
+    </footer>
+  </section>
+</Base>
+
+<script>
+  import "../just-press-it/game";
+</script>
