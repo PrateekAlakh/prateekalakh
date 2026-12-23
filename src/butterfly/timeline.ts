@@ -72,6 +72,9 @@ export function buildTimeline(story: Story, save: SaveFile): TimelineMoment[] {
           checkpoints: path.checkpoints,
         };
         siblings.push(moment);
+      } else {
+        // Later routes (especially the active run) may contain new journal details.
+        moment.checkpoints = path.checkpoints;
       }
       siblings = moment.children;
     }
@@ -80,12 +83,14 @@ export function buildTimeline(story: Story, save: SaveFile): TimelineMoment[] {
 }
 
 export function replayMoment(story: Story, save: SaveFile, moment: TimelineMoment): Run | null {
-  const exact = moment.checkpoints.find((point) => historyKey(point.history) === moment.key);
-  if (exact) return branchFromCheckpoint(moment.checkpoints, exact.nodeId);
-
-  // Reconstruct a visited decision which did not have a checkpoint in an older save.
-  let run = startRun(story);
-  for (const entry of moment.history.slice(1)) {
+  // Use the newest checkpoint along the visited prefix so collected details survive replay.
+  const checkpoint = moment.checkpoints
+    .filter(point => point.history.length <= moment.history.length
+      && historyKey(point.history) === historyKey(moment.history.slice(0, point.history.length)))
+    .sort((a, b) => b.history.length - a.history.length)[0];
+  let run = checkpoint ? branchFromCheckpoint(moment.checkpoints, checkpoint.nodeId) : null;
+  run ??= startRun(story);
+  for (const entry of moment.history.slice(run.history.length)) {
     const choice = availableChoices(story, run, save.discoveries)
       .find((item) => item.id === entry.choiceId && item.to === entry.nodeId);
     if (!choice) return null;

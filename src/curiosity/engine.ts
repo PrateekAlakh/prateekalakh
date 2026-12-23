@@ -117,7 +117,7 @@ export function pickQuestion(
 ): Question | undefined {
   const pool = questions.filter((question) => inCategory(question, progress.category));
   if (pool.length === 0) return undefined;
-  const unseen = pool.filter((question) => !progress.discovered.includes(question.id));
+  const unseen = pool.filter((question) => question.id !== currentId && !progress.discovered.includes(question.id));
   const source = unseen.length > 0 ? unseen : pool.filter((question) => question.id !== currentId);
   const choices = source.length > 0 ? source : pool;
   const index = Math.min(choices.length - 1, Math.floor(random() * choices.length));
