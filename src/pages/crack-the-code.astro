@@ -1,0 +1,64 @@
+---
+import Base from "../layouts/Base.astro";
+import "../crack/game.css";
+import { levels } from "../crack/levels";
+---
+
+<Base title="Crack the Code" description="Ten fictional vaults. Decode clues, make guesses and unlock them all." shareImage="/playground/crack.webp">
+  <section class="crack" id="crack-game">
+    <a class="crack-back" href="/playground">← Playground</a>
+    <header class="crack-heading">
+      <div>
+        <h1>Crack the Code<span>.</span></h1>
+        <p>Ten vaults. A handful of clues. Can you unlock them all?</p>
+      </div>
+      <div class="crack-total"><strong id="crack-total">0</strong><span> / 1,000 pts</span></div>
+    </header>
+    <nav class="crack-levels" aria-label="Vault levels">
+      {levels.map((level, index) => (
+        <button type="button" data-level={index} aria-label={`Level ${index + 1}: ${level.title}`} disabled={index > 0}>{String(index + 1).padStart(2, "0")}</button>
+      ))}
+    </nav>
+    <div class="crack-board">
+      <section class="crack-clues" aria-labelledby="crack-title">
+        <div class="crack-meta"><span id="crack-number">Vault 01 / 10</span><span id="crack-kind">Deduction</span></div>
+        <h2 id="crack-title">{levels[0].title}</h2>
+        <p id="crack-story">{levels[0].story}</p>
+        <div id="crack-clues" class="crack-evidence"></div>
+        <button id="crack-hint" class="crack-hint" type="button">Reveal hint <span>−20 pts</span></button>
+        <div id="crack-hints" class="crack-hints" aria-live="polite"></div>
+      </section>
+      <section class="crack-console" aria-label="Vault console">
+        <div class="crack-safe" id="crack-safe" aria-hidden="true">
+          <div class="crack-safe-door"><div class="crack-dial"><i></i><b></b></div><div class="crack-handle"></div></div>
+          <div class="crack-light"></div>
+        </div>
+        <div class="crack-console-meta"><span id="crack-status">● LOCKED</span><span id="crack-potential">100 pts available</span></div>
+        <form id="crack-form">
+          <label for="crack-guess">Enter the code</label>
+          <div class="crack-input-row">
+            <input id="crack-guess" type="text" placeholder="Your guess" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" />
+            <button type="submit" id="crack-submit">Unlock →</button>
+          </div>
+          <div class="crack-feedback" id="crack-feedback" role="status">Type a guess to check its length.</div>
+        </form>
+        <div class="crack-result" id="crack-result" hidden>
+          <h3 id="crack-result-title">Vault unlocked!</h3>
+          <p id="crack-explanation"></p>
+          <button type="button" id="crack-next">Next vault →</button>
+        </div>
+        <div class="crack-history">
+          <div class="crack-history-title"><h3>Attempts</h3><span id="crack-attempt-count">0</span></div>
+          <ol id="crack-attempts"></ol>
+        </div>
+      </section>
+    </div>
+    <footer class="crack-footer">
+      <p>100 points per vault. Each incorrect attempt costs 10, each extra hint costs 20. Progress is saved on this device.</p>
+      <button type="button" id="crack-reset">Restart game</button>
+    </footer>
+  </section>
+</Base>
+<script>
+  import "../crack/game";
+</script>
