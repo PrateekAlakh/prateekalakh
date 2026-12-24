@@ -1,46 +1,185 @@
 ---
 import Base from "../layouts/Base.astro";
+
+const interests = [
+  {
+    title: "Curiosity",
+    copy: "I like finding out how things work and why they are the way they are. One question often leads to another, and before I know it, I'm reading about something completely different.",
+    image: "/story/curiosity.jpg",
+    alt: "An open notebook, magnifying glass and a small planet",
+  },
+  {
+    title: "Building things",
+    copy: "I work in technology and enjoy solving problems. Sometimes an idea turns into a useful tool, and sometimes it turns into a little game I build just for fun.",
+    image: "/story/building.jpg",
+    alt: "A workbench with a laptop, tools and a small assembly",
+    href: "/built",
+    link: "Things I've Built",
+  },
+  {
+    title: "Beyond the screen",
+    copy: "I enjoy exploring new places, getting out on a trail and trying unfamiliar experiences. I also love getting lost in a good story, whether it's a book, a game or a fictional world.",
+    image: "/story/exploring.jpg",
+    alt: "An open book with mountains, a winding trail and stars",
+    href: "/explored",
+    link: "Things I've Explored",
+  },
+];
 ---
 
 <Base
   title="My Story"
-  description="A short introduction to how Prateek Alakh thinks about curiosity, learning, and building."
+  description="A little about Prateek Alakh, his curiosity and the things he enjoys building and exploring."
 >
-  <header class="page-hero">
-    <p class="eyebrow">My Story</p>
-    <h1 class="story-title">
-      There's always another<br />
-      <em>story</em> waiting to be found.
-    </h1>
+  <header class="story-intro">
+    <h1>My Story</h1>
+    <p class="story-greeting">Hey, I'm Prateek.</p>
+    <p>I'm a curious person. This website is a little collection of the things I've built, discovered and enjoyed along the way.</p>
   </header>
 
-  <article class="prose section">
-    <p>I enjoy understanding how things work, discovering why things are the way they are, and imagining how they could be different.</p>
+  <div class="story-interests">
+    {interests.map((interest) => (
+      <section class="story-interest">
+        <img src={interest.image} alt={interest.alt} width="960" height="640" loading="lazy" />
+        <div class="story-interest-copy">
+          <h2>{interest.title}</h2>
+          <p>{interest.copy}</p>
+          {interest.href && <a href={interest.href}>{interest.link} <span aria-hidden="true">→</span></a>}
+        </div>
+      </section>
+    ))}
+  </div>
 
-    <p>That curiosity often takes me in unexpected directions. It might lead me into technology, history, or a fictional world I'm completely immersed in. Sometimes, it's as simple as discovering the story behind an ordinary object.</p>
-
-    <p>I enjoy creating things, solving problems, and finding ways to make everyday experiences a little better. There's something rewarding about taking an idea and giving it life.</p>
-
-    <p>And not all discoveries happen behind a screen. Exploring a new place, getting out on a trail, or trying something I've never done before can be just as exciting.</p>
-
-    <p>I find that there's something interesting to take away from almost every experience. Sometimes it's a new perspective, sometimes a new skill, and sometimes simply a good story.</p>
-    
-    <p>This website is a small collection of those stories, experiences, ideas and things I've brought to life.</p>
-
-
-    
-
-    <aside class="aside">
-      <p class="kicker">Work</p>
-      <p>
-        I work across software, infrastructure, and automation, especially where a complicated system can be made simpler, more reliable, and easier to use.
-      </p>
-      <p>A few of those projects are in <a href="/built">Things I've Built</a>.</p>
-    </aside>
-  </article>
-
-  <a class="pager" href="/built">
-    <small>Next</small>
-    <span>Things I've Built</span>
-  </a>
+  <section class="story-curious" aria-labelledby="curious-heading">
+    <h2 id="curious-heading">Currently curious about</h2>
+    <div class="story-topics">
+      <a href="/everything-to-scale">The scale of the universe <span aria-hidden="true">↗</span></a>
+      <a href="/butterfly-effect">How small choices change things <span aria-hidden="true">↗</span></a>
+      <a href="/crack-the-code">Puzzles and patterns <span aria-hidden="true">↗</span></a>
+    </div>
+    <a class="story-playground" href="/playground">Explore the Playground <span aria-hidden="true">→</span></a>
+  </section>
 </Base>
+
+<style>
+  .story-intro {
+    max-width: 40rem;
+    margin-inline: auto;
+    padding-block: clamp(2.75rem, 6vw, 4rem) 2rem;
+    text-align: center;
+  }
+
+  .story-intro h1 {
+    font-size: clamp(2.75rem, 6vw, 4.5rem);
+    line-height: 1.05;
+    margin: 0 auto 1.25rem;
+  }
+
+  .story-intro p {
+    color: var(--muted);
+    font-size: clamp(1.05rem, 2vw, 1.15rem);
+    line-height: 1.65;
+    margin: .4rem 0;
+    text-wrap: balance;
+  }
+
+  .story-intro .story-greeting {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .story-interests {
+    display: grid;
+    gap: 1.15rem;
+    max-width: 55rem;
+    margin-inline: auto;
+  }
+
+  .story-interest {
+    display: grid;
+    grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr);
+    align-items: center;
+    overflow: hidden;
+    border: 1px solid var(--surface-border);
+    border-radius: .8rem;
+    background: var(--surface);
+  }
+
+  .story-interest img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+
+  .story-interest-copy {
+    padding: clamp(1.25rem, 3.5vw, 2rem);
+  }
+
+  .story-interest h2, .story-curious h2 {
+    margin: 0 0 .65rem;
+    font-size: clamp(1.4rem, 2.8vw, 1.85rem);
+    letter-spacing: -.04em;
+  }
+
+  .story-interest p {
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  .story-interest a, .story-playground {
+    display: inline-flex;
+    gap: .35rem;
+    margin-top: .8rem;
+    color: var(--accent-soft);
+    font-weight: 600;
+    font-size: .95rem;
+    text-decoration: none;
+  }
+
+  .story-interest a:hover, .story-playground:hover {
+    text-decoration: underline;
+  }
+
+  .story-curious {
+    max-width: 55rem;
+    margin: 2.5rem auto 0;
+    padding: 0 0 4rem;
+  }
+
+  .story-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .65rem;
+    margin-block: 1rem .35rem;
+  }
+
+  .story-topics a {
+    display: inline-flex;
+    gap: .6rem;
+    align-items: center;
+    padding: .65rem .9rem;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: .55rem;
+    font-size: .95rem;
+    text-decoration: none;
+  }
+
+  .story-topics a:hover {
+    border-color: var(--accent);
+  }
+
+  .story-topics span {
+    color: var(--accent-soft);
+  }
+
+  @media (max-width: 640px) {
+    .story-interest {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

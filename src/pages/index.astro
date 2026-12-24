@@ -1,159 +1,372 @@
 ---
 import Base from "../layouts/Base.astro";
+import { projects } from "../playground/projects";
 
-const doors = [
+const featuredWork = [
   {
-    href: "/story",
-    title: "My Story",
-    copy: "A short look at how I see things, without turning it into a biography.",
+    title: "Multi-cloud asset management",
+    href: "/built/cloud-assets",
+    summary: "Discovering cloud resources, adding ownership context, and synchronizing them with ServiceNow.",
+    flow: ["Cloud resources", "Enrichment", "CMDB"],
+    theme: "inventory",
   },
   {
-    href: "/built",
-    title: "Things I've Built",
-    copy: "Cloud engineering projects and the stories behind them.",
-  },
-  {
-    href: "/explored",
-    title: "Things I've Explored",
-    copy: "New experiences, trails, and worlds worth getting lost in.",
-  },
-  {
-    href: "/playground",
-    title: "Playground",
-    copy: "Interactive stories, curious questions, and experiments just for fun.",
-  },
-  {
-    href: "/notes",
-    title: "Notes",
-    copy: "Short write-ups on things I’ve learned while building and exploring.",
+    title: "Cloud security & remediation",
+    href: "/built/cloud-security",
+    summary: "Connecting security findings to the teams responsible for investigating and resolving them.",
+    flow: ["Security findings", "Ownership", "Response"],
+    theme: "security",
   },
 ];
+
+const featuredGames = projects.slice(0, 3);
 ---
 
 <Base
   title="Prateek Alakh"
-  description="Prateek Alakh builds platforms for cloud inventory, governance, security, and cost management, and makes interactive experiments for fun."
+  description="A collection of things Prateek Alakh has built, explored, and made for fun. Cloud engineering, interactive games, and the occasional rabbit hole."
 >
-  <section class="hero home-hero">
-    <p class="eyebrow">Prateek Alakh</p>
-    <h1>
-      Curiosity takes me <em>places.</em>
-    </h1>
-    <div class="lede">
-      <p>
-        I build platforms for cloud inventory, governance, security, and cost management.
-      </p>
-      <p>
-        I'm also drawn to unfamiliar places, new ideas, and little experiments.
-      </p>
-    </div>
+  <section class="hero home-hero" aria-labelledby="home-title">
+    <p class="home-name">Hey, I'm Prateek.</p>
+    <h1 id="home-title">Curiosity takes me <em>places.</em></h1>
+    <p class="home-intro">I like figuring out how things work and often end up down a rabbit hole.</p>
     <div class="hero-actions">
-      <a class="button" href="/built">See my work</a>
-      <a class="text-link" href="/story">My Story</a>
-      <a class="text-link" href="/contact">Get in touch</a>
+      <a class="button" href="/playground">Explore the Playground</a>
+      <a class="text-link" href="/built">See my work <span aria-hidden="true">→</span></a>
     </div>
   </section>
 
-  <section class="curiosity-invite" aria-labelledby="curiosity-heading">
-    <div>
-      <p class="eyebrow">The Curiosity Machine</p>
-      <h2 id="curiosity-heading">
-        One question at a time.
-      </h2>
-      <p>
-        Surprising facts, impossible choices, and questions worth a few minutes.
-      </p>
+  <section class="home-section" aria-labelledby="work-heading">
+    <div class="home-section-heading">
+      <h2 id="work-heading">Things I've Built</h2>
+      <a class="home-section-link" href="/built">All projects <span aria-hidden="true">→</span></a>
     </div>
-    <a class="button" href="/curiosity">Surprise me</a>
+    <div class="home-work-grid">
+      {featuredWork.map((project) => (
+        <a class:list={["home-work-card", project.theme]} href={project.href}>
+          <div class="home-work-flow" aria-hidden="true">
+            {project.flow.map((step, index) => (
+              <>
+                {index > 0 && <span class="home-flow-arrow">→</span>}
+                <span class="home-flow-step">{step}</span>
+              </>
+            ))}
+          </div>
+          <div class="home-work-body">
+            <h3>{project.title}</h3>
+            <p>{project.summary}</p>
+            <span class="home-card-link">Read the case study <span aria-hidden="true">→</span></span>
+          </div>
+        </a>
+      ))}
+    </div>
   </section>
 
-  <nav aria-label="Explore">
-    <ul class="doors home-doors">
-      {
-        doors.map((door) => (
-          <li>
-            <a href={door.href}>
-              <div>
-                <h2>{door.title}</h2>
-                <p>{door.copy}</p>
-              </div>
-              <em aria-hidden="true">↗</em>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </nav>
+  <section class="home-section home-playground" aria-labelledby="playground-heading">
+    <div class="home-section-heading">
+      <h2 id="playground-heading">Playground</h2>
+      <a class="home-section-link" href="/playground">All games <span aria-hidden="true">→</span></a>
+    </div>
+    <p class="home-section-description">Little things I made for the fun of it.</p>
+    <div class="home-games-grid">
+      {featuredGames.map((game) => (
+        <a class="home-game" href={game.href}>
+          <div class="home-game-image">
+            <img src={game.image} alt={game.alt} width="960" height="720" loading="lazy" />
+          </div>
+          <h3>{game.title}<span aria-hidden="true">↗</span></h3>
+        </a>
+      ))}
+    </div>
+  </section>
 </Base>
 
 <style>
   .home-hero {
     text-align: center;
-    padding: clamp(3.5rem, 9vw, 6.5rem) 0 clamp(2.5rem, 6vw, 4rem);
+    padding: clamp(2.65rem, 5vw, 3.6rem) 0 clamp(2.45rem, 4vw, 3rem);
+  }
+
+  .home-name {
+    margin: 0 0 .8rem;
+    color: var(--muted);
+    font-size: 1rem;
   }
 
   .home-hero h1 {
-    max-width: 15ch;
+    max-width: none;
     margin-inline: auto;
-    font-size: clamp(3rem, 7vw, 5.75rem);
-    line-height: 1.03;
+    font-size: clamp(2.8rem, 6.2vw, 5.15rem);
+    line-height: 1.05;
+    letter-spacing: -.065em;
   }
 
-  .home-hero .lede {
-    margin-inline: auto;
-    max-width: 37rem;
+  .home-intro {
+    max-width: 42rem;
+    text-wrap: balance;
+    margin: 1.15rem auto 0;
+    color: var(--muted);
+    font-size: clamp(1.05rem, 1.6vw, 1.15rem);
+    line-height: 1.6;
   }
 
   .home-hero .hero-actions {
     justify-content: center;
-    gap: 1rem 1.5rem;
+    margin-top: 1.5rem;
+    gap: .85rem 1.4rem;
   }
 
-  .home-hero .button,
-  .curiosity-invite .button {
-    border-radius: 0.625rem;
+  .home-hero .button {
+    border-radius: .6rem;
     background: var(--ink);
     color: var(--bg);
     box-shadow: none;
   }
 
-  .home-hero .button:hover,
-  .curiosity-invite .button:hover {
+  .home-hero .button:hover {
     background: var(--muted);
   }
 
-  .curiosity-invite {
-    margin: 0 0 2rem;
-    padding: clamp(1.25rem, 4vw, 2rem);
-    border: 1px solid var(--line);
-    border-radius: 1rem;
+  .home-section {
+    margin: 0 auto clamp(2.75rem, 5vw, 4rem);
+  }
+
+  .home-section-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-bottom: .9rem;
+  }
+
+  .home-section-heading h2 {
+    margin: 0;
+    font-size: clamp(1.65rem, 3vw, 2.35rem);
+    letter-spacing: -.045em;
+    line-height: 1.15;
+  }
+
+  .home-section-link {
+    flex: none;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: .95rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .home-section-link:hover {
+    color: var(--accent-soft);
+  }
+
+  .home-work-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .home-work-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--surface-border);
+    border-radius: .8rem;
     background: var(--surface);
+    text-decoration: none;
+    transition: border-color 160ms ease, transform 160ms ease;
+  }
+
+  .home-work-card:hover {
+    border-color: var(--accent-soft);
+    transform: translateY(-2px);
+  }
+
+  .home-work-flow {
+    display: flex;
     align-items: center;
+    justify-content: center;
+    gap: clamp(.25rem, 1vw, .7rem);
+    min-height: 114px;
+    padding: 1rem;
+    background: #e7eae2;
+    border-bottom: 1px solid var(--surface-border);
   }
 
-  .curiosity-invite h2 {
-    font-family: Outfit, sans-serif;
-    font-style: normal;
+  .security .home-work-flow {
+    background: #f1e3d7;
+  }
+
+  .home-flow-step {
+    display: grid;
+    place-items: center;
+    color: #3d5148;
+    background: #f5f7f2;
+    border: 1px solid #a9b6a9;
+    text-align: center;
+    border-radius: .45rem;
+    padding: .65rem .55rem;
+    font-size: clamp(.68rem, 1.25vw, .88rem);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .security .home-flow-step {
+    color: #754f37;
+    background: #fbf2e9;
+    border-color: #ccb39f;
+  }
+
+  .home-flow-arrow {
+    flex: none;
+    color: #6d7d73;
+    font-size: .95rem;
+  }
+
+  .security .home-flow-arrow {
+    color: #a17d60;
+  }
+
+  :global([data-theme="dark"]) .home-work-flow {
+    background: #202b26;
+  }
+
+  :global([data-theme="dark"]) .security .home-work-flow {
+    background: #30251e;
+  }
+
+  :global([data-theme="dark"]) .home-flow-step {
+    color: #cad9d0;
+    background: #303e35;
+    border-color: #526858;
+  }
+
+  :global([data-theme="dark"]) .security .home-flow-step {
+    color: #e7d2bd;
+    background: #423328;
+    border-color: #795e4b;
+  }
+
+  .home-work-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 1.1rem 1.25rem;
+  }
+
+  .home-work-body h3 {
+    margin: 0 0 .45rem;
+    font-size: clamp(1.15rem, 2vw, 1.5rem);
+    letter-spacing: -.035em;
+    line-height: 1.2;
+  }
+
+  .home-work-body p {
+    margin: 0 0 1rem;
+    color: var(--muted);
+    font-size: .96rem;
+    line-height: 1.5;
+  }
+
+  .home-card-link {
+    margin-top: auto;
+    color: var(--accent-soft);
+    font-size: .86rem;
+    font-weight: 600;
+  }
+
+  .home-section-description {
+    margin: -.45rem 0 1.1rem;
+    color: var(--dim);
+    font-size: .97rem;
+  }
+
+  .home-games-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(.75rem, 2vw, 1.25rem);
+  }
+
+  .home-game {
+    min-width: 0;
+    text-decoration: none;
+  }
+
+  .home-game-image {
+    border-radius: .75rem;
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .home-game img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    transition: transform 200ms ease;
+  }
+
+  .home-game h3 {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .45rem;
+    margin: .65rem 0 0;
+    font-size: clamp(1rem, 1.8vw, 1.3rem);
     font-weight: 650;
-    max-width: none;
+    letter-spacing: -.025em;
+    line-height: 1.3;
   }
 
-  .home-doors {
-    margin-bottom: 3rem;
+  .home-game h3 span {
+    color: var(--accent-soft);
+    flex: none;
   }
 
-  .home-doors a {
-    grid-template-columns: minmax(0, 1fr) auto;
-    padding: 1.25rem 0;
+  .home-game:hover img {
+    transform: scale(1.035);
   }
 
-  .home-doors h2 {
-    font-size: clamp(1.35rem, 3vw, 1.75rem);
+  .home-game:hover h3 {
+    color: var(--accent-soft);
   }
 
-  @media (max-width: 800px) {
-    .curiosity-invite .button {
-      justify-self: start;
+  @media (max-width: 700px) {
+    .home-work-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .home-games-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .home-work-flow {
+      min-height: 96px;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .home-games-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .home-section-heading {
+      gap: .4rem;
+    }
+
+    .home-section-link {
+      font-size: .85rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .home-work-card, .home-game img {
+      transition: none;
+    }
+
+    .home-work-card:hover, .home-game:hover img {
+      transform: none;
     }
   }
 </style>

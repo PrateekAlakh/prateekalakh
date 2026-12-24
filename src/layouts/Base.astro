@@ -24,10 +24,10 @@ const canonical = new URL(current, Astro.site ?? Astro.url);
 const imageUrl = new URL(shareImage, canonical);
 
 const nav = [
-  { href: "/story", label: "My Story" },
   { href: "/built", label: "Things I've Built" },
-  { href: "/explored", label: "Things I've Explored" },
   { href: "/playground", label: "Playground" },
+  { href: "/story", label: "My Story" },
+  { href: "/explored", label: "Things I've Explored" },
   { href: "/notes", label: "Notes" },
   { href: "/contact", label: "Get in Touch" },
 ];

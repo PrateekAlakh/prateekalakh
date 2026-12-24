@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import { projects } from "../playground/projects";
 ---
 
 <Base title="Playground" description="Interactive experiments by Prateek Alakh.">
@@ -9,65 +10,24 @@ import Base from "../layouts/Base.astro";
   </header>
 
   <div class="project-grid">
-    <article class="project" aria-labelledby="butterfly-title">
-      <div class="preview">
-        <img src="/playground/butterfly.webp" alt="A colourful butterfly with three diverging paths" width="960" height="720" />
-        <div class="project-actions">
-          <a class="project-action" href="/butterfly-effect">Play the story</a>
-          <a class="project-action secondary" href="/butterfly-effect#about">About the story</a>
+    {projects.map((project) => (
+      <article class="project" aria-labelledby={`${project.id}-title`}>
+        <div class="preview">
+          <img src={project.image} alt={project.alt} width="960" height="720" />
+          <div class="project-actions">
+            {project.id === "bubbles" ? (
+              <button class="project-action" type="button" id="playground-bubbles">{project.action}</button>
+            ) : (
+              <a class="project-action" href={project.href}>{project.action}</a>
+            )}
+            {project.secondary && (
+              <a class="project-action secondary" href={project.secondary.href}>{project.secondary.label}</a>
+            )}
+          </div>
         </div>
-      </div>
-      <h2 id="butterfly-title">The Butterfly Effect</h2>
-    </article>
-
-    <article class="project" aria-labelledby="curiosity-title">
-      <div class="preview">
-        <img src="/playground/curiosity.webp" alt="A question mark, a magnifying glass and a ringed planet" width="960" height="720" />
-        <div class="project-actions">
-          <a class="project-action" href="/curiosity">Surprise me</a>
-        </div>
-      </div>
-      <h2 id="curiosity-title">The Curiosity Machine</h2>
-    </article>
-
-    <article class="project" aria-labelledby="bubbles-title">
-      <div class="preview">
-        <img src="/playground/bubbles.webp" alt="Rainbow coloured soap bubbles, one bursting into droplets" width="960" height="720" />
-        <div class="project-actions">
-          <button class="project-action" type="button" id="playground-bubbles">Pop some bubbles</button>
-          <a class="project-action secondary" href="/built/bubbles">How it works</a>
-        </div>
-      </div>
-      <h2 id="bubbles-title">Pop Some Bubbles</h2>
-    </article>
-    <article class="project" aria-labelledby="scale-title">
-      <div class="preview">
-        <img src="/playground/scale.webp" alt="An illustrated journey from tiny particles to galaxies" width="960" height="720" />
-        <div class="project-actions">
-          <a class="project-action" href="/everything-to-scale">Explore the scale</a>
-          <a class="project-action secondary" href="/everything-to-scale#compare">Compare anything</a>
-        </div>
-      </div>
-      <h2 id="scale-title">Everything, to Scale</h2>
-    </article>
-    <article class="project" aria-labelledby="crack-title">
-      <div class="preview">
-        <img src="/playground/crack.webp" alt="A teal combination safe and brass key" width="960" height="720" />
-        <div class="project-actions">
-          <a class="project-action" href="/crack-the-code">Crack the code</a>
-        </div>
-      </div>
-      <h2 id="crack-title">Crack the Code</h2>
-    </article>
-    <article class="project" aria-labelledby="just-press-it-title">
-      <div class="preview">
-        <img src="/playground/just-press-it.webp" alt="A red arcade button with a tiny cursor" width="960" height="720" />
-        <div class="project-actions">
-          <a class="project-action" href="/just-press-it">Try to press it</a>
-        </div>
-      </div>
-      <h2 id="just-press-it-title">Just Press It</h2>
-    </article>
+        <h2 id={`${project.id}-title`}>{project.title}</h2>
+      </article>
+    ))}
   </div>
 </Base>
 

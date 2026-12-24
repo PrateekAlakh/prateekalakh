@@ -1,6 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
 import CaseStudyHero from "../../components/CaseStudyHero.astro";
+import ArchitectureExplorer from "../../components/ArchitectureExplorer.astro";
 
 const stages = [
   {
@@ -68,73 +69,76 @@ const operations = [
     copy: "Services ran on different schedules to manage API usage, database load and processing dependencies.",
   },
 ];
+const architecture = [
+  {
+    "label": "Cloud inventory to ServiceNow",
+    "steps": [
+      {
+        "name": "Cloud APIs",
+        "description": "Cloud-specific collectors discover resources across GCP, Azure, OCI and AWS.",
+        "example": "A compute instance appears in a cloud inventory."
+      },
+      {
+        "name": "Discovery & enrichment",
+        "description": "Combine infrastructure information with ownership, team and business information.",
+        "example": "The instance is associated with its application and owning team."
+      },
+      {
+        "name": "Transformation",
+        "description": "Validate and map cloud resources to the appropriate CMDB classes and relationships.",
+        "example": "The enriched instance maps to a configuration item and its relationships."
+      },
+      {
+        "name": "Dry run",
+        "description": "Review proposed changes before synchronization.",
+        "example": "A preview lists the proposed new or updated configuration item."
+      },
+      {
+        "name": "ServiceNow CMDB",
+        "description": "Synchronize validated resource records with the enterprise inventory.",
+        "example": "The configuration item is available with its ownership context."
+      }
+    ]
+  }
+];
 ---
 
 <Base
   title="Multi-Cloud Asset Management Platform"
-  description="A platform for discovering, enriching and synchronizing cloud infrastructure data across multiple providers."
+  description="Keeping cloud resource inventory accurate across providers, with ownership and configuration data in ServiceNow."
   shareImage="/social/cloud-assets.png"
   shareImageAlt="Multi-Cloud Asset Management Platform — Prateek Alakh"
   ogType="article"
 >
   <CaseStudyHero
+    image="/work/cloud-assets.jpg"
     title="Multi-Cloud Asset Management Platform"
-    summary="A platform for discovering, enriching and synchronizing cloud infrastructure data across multiple providers."
-    role="I led the initial solution from technical evaluation and proof of concept through architecture, development, and deployment."
-    outcome="The platform automated inventory synchronization into ServiceNow CMDB across GCP, Azure, OCI, and AWS."
+    summary="Keeping cloud resource inventory accurate across providers, with ownership and configuration data in ServiceNow."
+    role="I led the initial technical evaluation, architecture, development and deployment."
+    outcome="Automated inventory synchronization across GCP, Azure, OCI and AWS into ServiceNow CMDB."
   />
 
-  <figure class="flow">
-    <figcaption class="kicker flow-label">How it fits together</figcaption>
-    <p class="flow-kicker">Data sources</p>
-    <div class="flow-sources" aria-label="Data sources">
-      <span>GCP</span>
-      <span>Azure</span>
-      <span>OCI</span>
-      <span>AWS</span>
-      <span>Internal systems</span>
-    </div>
-    <div class="flow-arrow" aria-hidden="true"></div>
-    <ol class="flow-stages">
-      {
-        stages.map((stage) => (
-          <li>
-            <span>{stage.index}</span>
-            <strong>{stage.title}</strong>
-            <p>{stage.summary}</p>
-          </li>
-        ))
-      }
-    </ol>
-    <div class="flow-arrow" aria-hidden="true"></div>
-    <div class="flow-sink">ServiceNow CMDB</div>
-  </figure>
+  <ArchitectureExplorer routes={architecture} />
 
   <div class="chapters section">
     <section>
       <h2>The challenge</h2>
       <div class="prose">
+
         <p>
-          As cloud infrastructure grew, maintaining an accurate and useful inventory of resources became increasingly important.
+          The enterprise ServiceNow Configuration Management Database (CMDB) had no automated way to track cloud resources. Data was spread across cloud providers and internal systems, making it difficult to maintain a consistent inventory.
         </p>
         <p>
-          The enterprise ServiceNow Configuration Management Database (CMDB) had no automated process for maintaining cloud resource information. Data was spread across cloud environments and internal systems, making it difficult to establish a consistent view of infrastructure, ownership and configuration.
+          Project ownership and business classification were also incomplete. Each resource needed context about its owning team, business family and supported services.
         </p>
-        <p>
-          There was another gap too: project ownership and business classification were not always complete. Knowing which team owned a project, which business family it belonged to and what services it supported was just as important as discovering the resources themselves.
-        </p>
-        <p>
-          The challenge was to bring these pieces together and establish a reliable way to discover, enrich and synchronize cloud infrastructure information.
-        </p>
+
       </div>
     </section>
 
     <section>
       <h2>The approach</h2>
       <div class="prose">
-        <p>
-          I took ownership of the initial solution, from technical evaluation and proof of concept through architecture, development and deployment.
-        </p>
+
         <p>The platform was designed around three stages.</p>
       </div>
       <ol class="points">
@@ -155,7 +159,7 @@ const operations = [
       <h2>Architecture</h2>
       <div class="prose">
         <p>
-          The first implementation focused on GCP. As the platform evolved, the same underlying processing approach was extended to Azure, OCI and AWS.
+          We started with GCP and extended the processing model to Azure, OCI and AWS.
         </p>
         <p>A few architectural decisions helped keep the platform manageable as its scope grew.</p>
       </div>
@@ -180,7 +184,7 @@ const operations = [
         <p>
           As organizational deployment standards evolved, I helped transition the release workflow to Argo CD. We introduced a one-click deployment approach that synchronized Helm configurations from designated Git branches with Argo CD-managed releases.
         </p>
-        <p>Operational reliability was just as important as the initial implementation.</p>
+        <p>To support day-to-day operations, we built in the following recovery and monitoring capabilities.</p>
       </div>
       <ul class="points">
         {
@@ -198,7 +202,7 @@ const operations = [
       <h2>Strengthening cloud governance</h2>
       <div class="prose">
         <p>
-          Building automated asset discovery also highlighted a broader governance problem: the organization did not always have complete or accurate information about project ownership and business classification.
+          The asset discovery work highlighted gaps in project ownership and business classification across the organization.
         </p>
         <p>
           As part of the cloud governance team, we helped address this by making ownership, business family and service information mandatory for newly created projects.
@@ -210,7 +214,7 @@ const operations = [
           This improved the quality of the information associated with cloud infrastructure and made it easier to track ownership and business alignment. It also benefited downstream systems, including the internal budgeting platform, which relied on accurate project information for cost attribution and reporting.
         </p>
         <p>
-          This was a complementary governance initiative rather than simply another feature of the asset management platform, but both efforts contributed to a more reliable view of the cloud environment.
+          The governance initiative complemented the platform by improving the source ownership data.
         </p>
       </div>
     </section>
@@ -225,7 +229,7 @@ const operations = [
           As the platform expanded, I led and mentored two engineers, helping them understand the architecture, contribute to the implementation and extend resource coverage. The solution grew beyond its original GCP scope to support Azure, OCI and AWS.
         </p>
         <p>
-          The work involved much more than building an integration. It meant turning an ambiguous business requirement into a working platform, navigating the constraints of an existing enterprise data model, coordinating with the asset management team and making sure the architecture could grow without becoming difficult to maintain.
+          I also coordinated with the asset management team to work within the existing enterprise data model and keep the architecture maintainable as resource coverage grew.
         </p>
       </div>
     </section>
@@ -234,16 +238,14 @@ const operations = [
       <h2>The outcome</h2>
       <div class="prose">
         <p>
-          The platform established an automated process for discovering, enriching and synchronizing cloud infrastructure information into the enterprise CMDB, across GCP, Azure, OCI and AWS.
+          The platform automated cloud inventory synchronization into the enterprise CMDB.
         </p>
         <p>
-          What began as a solution for a single cloud environment evolved into a multi-cloud platform with independent collection workflows, shared processing stages and operational recovery capabilities.
+          Independent collection workflows, shared processing stages and targeted recovery made it possible to extend the platform to additional providers.
         </p>
+
         <p>
-          Alongside the technical work, improvements to project ownership and business classification helped strengthen the quality of information used across cloud governance and budgeting processes.
-        </p>
-        <p>
-          One of the most rewarding parts was seeing an idea move from an initial proof of concept into a working platform that other engineers could build on, extend and operate.
+          I enjoyed seeing the proof of concept become a platform that other engineers could extend and operate.
         </p>
       </div>
     </section>

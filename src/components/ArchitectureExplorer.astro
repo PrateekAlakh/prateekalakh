@@ -1,0 +1,102 @@
+---
+interface Step {
+  name: string;
+  description: string;
+  example: string;
+}
+
+interface Route {
+  label: string;
+  steps: Step[];
+}
+
+interface Props {
+  title?: string;
+  routes: Route[];
+}
+
+const { title = "Explore the architecture", routes } = Astro.props;
+---
+
+<architecture-explorer class="architecture">
+  <h2>{title}</h2>
+  <p class="architecture-intro">Select a step to follow the data through the system.</p>
+  {routes.map((route, routeIndex) => (
+    <div class="architecture-route" data-route>
+      <h3>{route.label}</h3>
+      <div class="architecture-steps">
+        {route.steps.map((step, index) => (
+          <div class="architecture-node">
+            <button type="button" aria-pressed={index === 0 ? "true" : "false"} aria-controls={`route-${routeIndex}-step-${index}`} data-step={index}>
+              <span class="step-number">{String(index + 1).padStart(2, "0")}</span>
+              {step.name}
+            </button>
+            {index < route.steps.length - 1 && <span class="architecture-arrow" aria-hidden="true">→</span>}
+          </div>
+        ))}
+      </div>
+      <div class="architecture-panel">
+        {route.steps.map((step, index) => (
+          <div id={`route-${routeIndex}-step-${index}`} data-panel={index} hidden={index !== 0}>
+            <h4>{step.name}</h4>
+            <p>{step.description}</p>
+            <div class="architecture-example"><span>Illustrative example</span><p>{step.example}</p></div>
+          </div>
+        ))}
+      </div>
+    </div>
+  ))}
+</architecture-explorer>
+
+<script>
+  class ArchitectureExplorer extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener("click", this.selectStep);
+    }
+
+    disconnectedCallback() {
+      this.removeEventListener("click", this.selectStep);
+    }
+
+    selectStep = (event: MouseEvent) => {
+      if (!(event.target instanceof Element)) return;
+      const button = event.target.closest<HTMLButtonElement>("button[data-step]");
+      const route = button?.closest("[data-route]");
+      if (!button || !route) return;
+
+      route.querySelectorAll<HTMLButtonElement>("button[data-step]").forEach((step) => {
+        step.setAttribute("aria-pressed", String(step === button));
+      });
+      route.querySelectorAll<HTMLElement>("[data-panel]").forEach((panel) => {
+        panel.hidden = panel.dataset.panel !== button.dataset.step;
+      });
+    };
+  }
+
+  if (!customElements.get("architecture-explorer")) {
+    customElements.define("architecture-explorer", ArchitectureExplorer);
+  }
+</script>
+
+<style>
+  .architecture { display: block; background: var(--surface); border: 1px solid var(--surface-border); border-radius: 1rem; padding: clamp(1rem, 3vw, 2rem); margin-bottom: 2rem; }
+  .architecture h2 { font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -.04em; margin: 0; }
+  .architecture-intro { color: var(--muted); margin: .4rem 0 1.5rem; }
+  .architecture-route + .architecture-route { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--surface-border); }
+  .architecture-route h3 { font-size: .95rem; margin: 0 0 .8rem; }
+  .architecture-steps { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .architecture-node { display: flex; align-items: center; flex: 1 1 135px; gap: .5rem; }
+  .architecture-node button { display: flex; flex-direction: column; gap: .4rem; flex: 1; min-height: 76px; align-items: flex-start; justify-content: center; padding: .7rem .8rem; font: inherit; font-size: .95rem; font-weight: 650; text-align: left; line-height: 1.2; color: var(--ink); background: var(--bg); border: 1px solid var(--surface-border); border-radius: .6rem; cursor: pointer; transition: background 160ms, border-color 160ms; }
+  .architecture-node button:hover, .architecture-node button[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
+  .architecture-node button[aria-pressed="true"] .step-number { color: var(--accent); }
+  .step-number { font-size: .75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .architecture-arrow { color: var(--muted); }
+  .architecture-panel { margin-top: .8rem; padding: 1.15rem; border: 1px solid var(--surface-border); background: var(--bg); border-radius: .7rem; }
+  .architecture-panel h4 { margin: 0 0 .4rem; font-size: 1.05rem; }
+  .architecture-panel p { margin: 0; color: var(--muted); line-height: 1.6; }
+  .architecture-example { margin-top: .85rem; padding: .75rem .9rem; border-left: 3px solid var(--accent); background: var(--surface); border-radius: .25rem; }
+  .architecture-example span { font-weight: 650; font-size: .8rem; color: var(--accent); }
+  .architecture-example p { font-size: .92rem; margin-top: .25rem; }
+  @media (max-width: 600px) { .architecture-node { flex-basis: 42%; } }
+  @media (prefers-reduced-motion: reduce) { .architecture-node button { transition: none; } }
+</style>
