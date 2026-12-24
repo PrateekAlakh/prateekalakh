@@ -12,6 +12,10 @@ import Base from "../layouts/Base.astro";
   </header>
 
   <section class="notes-list" aria-label="Notes">
+    <a class="note-link" href="/notes/making-choices-matter">
+      <h2>Making choices feel like they matter</h2>
+      <p>A short note on the first choice in The Butterfly Effect and why I added a timeline.</p>
+    </a>
     <a class="note-link" href="/notes/cmdb-dry-runs">
       <h2>What a CMDB dry run should show you</h2>
       <p>How to review proposed cloud inventory changes before writing them to ServiceNow.</p>
@@ -26,6 +30,8 @@ import Base from "../layouts/Base.astro";
 
 <style>
   .notes-list {
+    display: grid;
+    gap: 1rem;
     max-width: 42rem;
     margin-block: 1rem 3rem;
   }
