@@ -1,77 +1,166 @@
 ---
 import Base from "../layouts/Base.astro";
+
+const interests = [
+  {
+    title: "Experiences",
+    image: "/explored/experiences.jpg",
+    alt: "A parachutist, small plane, dancers and a scuba diver",
+    copy: "I enjoy trying something unfamiliar and finding out what it feels like for myself.",
+    topics: ["Skydiving", "Scuba diving", "Flying", "Dancing"],
+  },
+  {
+    title: "The outdoors",
+    image: "/explored/outdoors.jpg",
+    alt: "A winding trail through hills and mountains",
+    copy: "Sometimes I just like getting outside, following a trail and seeing where it takes me.",
+    topics: ["Hiking", "Mountains", "New places"],
+  },
+  {
+    title: "Stories and worlds",
+    image: "/explored/stories.jpg",
+    alt: "An open book with a castle, ancient ruins and a game controller",
+    copy: "A good story can keep me curious long after it's over. I enjoy exploring both real and imagined worlds.",
+    topics: ["Books", "Games", "Mythology", "History", "Fantasy"],
+  },
+];
 ---
 
 <Base
   title="Things I've Explored"
-  description="New experiences, unfamiliar places, incredible stories, and worlds worth getting lost in."
+  description="Experiences, the outdoors, and stories and worlds worth exploring."
 >
-  <header class="page-hero">
-    <p class="eyebrow">Things I've Explored</p>
-    <h1 class="wide-title">There's always more out there.</h1>
-    <div class="lede">
-      <p>
-        New experiences, unfamiliar places, incredible stories, and worlds worth getting lost in. Some I've discovered, some I keep returning to, and plenty are still waiting.
-      </p>
-    </div>
+  <header class="page-hero explore-hero">
+    <h1>Things I've Explored</h1>
+    <p class="lede">A few things I enjoy, places I get curious about and experiences worth trying.</p>
   </header>
 
-  <div class="explore-grid section">
-    <section>
-      <p class="kicker">Experiences</p>
-      <h2>For the thrill of trying.</h2>
-      <div class="prose">
-        <p>
-          From skydiving and scuba diving to flying lessons, dancing, and spontaneous adventures. There's something exciting about discovering what an experience feels like for yourself.
-        </p>
-      </div>
-    </section>
-
-    <section>
-      <p class="kicker">Outdoors</p>
-      <h2>There's always another trail.</h2>
-      <div class="prose">
-        <p>
-          Quiet trails, unfamiliar paths, beautiful views, and the simple joy of being outside. Sometimes the journey is just as rewarding as the destination.
-        </p>
-      </div>
-    </section>
-
-    <section>
-      <p class="kicker">Stories & worlds</p>
-      <h2>A thousand worlds to explore.</h2>
-      <div class="prose">
-        <p>
-          Books, games, mythology, history, fantasy, and the stories that make you want to keep discovering more.
-        </p>
-      </div>
-    </section>
+  <div class="explore-grid">
+    {interests.map((interest) => (
+      <section class="explore-card">
+        <div class="explore-image">
+          <img src={interest.image} alt={interest.alt} width="1200" height="800" />
+        </div>
+        <div class="explore-copy">
+          <h2>{interest.title}</h2>
+          <p>{interest.copy}</p>
+          <ul class="explore-topics" aria-label={interest.title + " interests"}>
+            {interest.topics.map((topic) => <li>{topic}</li>)}
+          </ul>
+        </div>
+      </section>
+    ))}
   </div>
-
-  <a class="pager" href="/playground">
-    <small>Next</small>
-    <span>Playground</span>
-  </a>
 </Base>
 
 <style>
+  .explore-hero {
+    text-align: center;
+    padding-block: clamp(2.75rem, 6vw, 4rem) 2rem;
+  }
+
+  .explore-hero h1 {
+    margin-inline: auto;
+    max-width: none;
+    font-size: clamp(2.7rem, 6vw, 4.5rem);
+    line-height: 1.05;
+    letter-spacing: -.06em;
+  }
+
+  .explore-hero .lede {
+    max-width: 38rem;
+    margin: 1rem auto 0;
+    font-size: 1.1rem;
+    text-wrap: balance;
+  }
+
   .explore-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-    gap: 1rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1rem, 2vw, 1.5rem);
+    padding-bottom: clamp(3rem, 7vw, 5rem);
   }
 
-  .explore-grid section {
-    padding: 1.5rem;
-    border: 1px solid var(--line);
-    border-radius: 0.75rem;
+  .explore-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
     background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: .85rem;
   }
 
-  .explore-grid h2 {
-    margin: 0 0 0.75rem;
-    font-size: 1.55rem;
-    letter-spacing: -0.035em;
+  .explore-image {
+    overflow: hidden;
+    border-bottom: 1px solid var(--surface-border);
+  }
+
+  .explore-image img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    transition: transform 260ms ease;
+  }
+
+  .explore-card:hover img {
+    transform: scale(1.035);
+  }
+
+  .explore-copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: clamp(1rem, 2.5vw, 1.4rem);
+  }
+
+  .explore-copy h2 {
+    font-size: clamp(1.35rem, 2.5vw, 1.65rem);
     line-height: 1.2;
+    letter-spacing: -.04em;
+    margin: 0 0 .6rem;
+  }
+
+  .explore-copy p {
+    color: var(--muted);
+    line-height: 1.65;
+    margin: 0 0 1rem;
+  }
+
+  .explore-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+    margin: auto 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .explore-topics li {
+    padding: .3rem .55rem;
+    color: var(--muted);
+    border: 1px solid var(--surface-border);
+    border-radius: .4rem;
+    font-size: .8rem;
+    line-height: 1.4;
+  }
+
+  @media (max-width: 850px) {
+    .explore-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 620px) {
+    .explore-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .explore-image img { transition: none; }
+    .explore-card:hover img { transform: none; }
   }
 </style>

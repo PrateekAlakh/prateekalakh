@@ -1,24 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
 import CaseStudyHero from "../../components/CaseStudyHero.astro";
-
-const collectors = [
-  {
-    index: "01",
-    title: "Job monitoring",
-    summary: "Collected job execution details, statuses and runtime information.",
-  },
-  {
-    index: "02",
-    title: "Pipeline monitoring",
-    summary: "Tracked pipeline activity and execution status.",
-  },
-  {
-    index: "03",
-    title: "Merge request monitoring",
-    summary: "Collected merge request information and activity.",
-  },
-];
+import ArchitectureExplorer from "../../components/ArchitectureExplorer.astro";
 
 const dashboards = [
   "Successful, failed and total job executions.",
@@ -35,63 +18,100 @@ const contribution = [
   "Grafana dashboards for repository monitoring and operational visibility.",
   "Alerting for abnormal failure patterns.",
 ];
+const architecture = [
+  {
+    "label": "Repository observability",
+    "steps": [
+      {
+        "name": "GitLab",
+        "description": "Collect job, pipeline and merge request activity via the GitLab APIs.",
+        "example": "A pipeline completes and its execution status becomes available."
+      },
+      {
+        "name": "Python collectors",
+        "description": "Three independent collectors gather operational information approximately every two minutes.",
+        "example": "The job collector records execution status and runtime."
+      },
+      {
+        "name": "Redis",
+        "description": "Consolidate the collected information in a shared data store.",
+        "example": "Latest job and pipeline records are available to the exporter."
+      },
+      {
+        "name": "Metrics exporter",
+        "description": "Convert consolidated records to metrics exposed over HTTP.",
+        "example": "Job failure counts become available as metrics."
+      },
+      {
+        "name": "VictoriaMetrics",
+        "description": "Scrape and retain the metrics for monitoring.",
+        "example": "A time series tracks failures across successive scrapes."
+      },
+      {
+        "name": "Grafana",
+        "description": "Visualize repository health and alert on abnormal failure patterns.",
+        "example": "A dashboard shows a rise in failed jobs."
+      }
+    ]
+  },
+  {
+    "label": "Merge Train workflow",
+    "steps": [
+      {
+        "name": "Infra request",
+        "description": "An infrastructure change enters the governance repository.",
+        "example": "An engineer submits a Terraform change."
+      },
+      {
+        "name": "Validation",
+        "description": "Required jobs check the plan, ownership approvals and available budget.",
+        "example": "The proposed infrastructure is checked against governance requirements."
+      },
+      {
+        "name": "Merge Train",
+        "description": "Approved changes are validated against the anticipated merged state.",
+        "example": "Two approved requests can enter the train without repeatedly rebasing manually."
+      },
+      {
+        "name": "Merge",
+        "description": "Changes that pass the required validation can be merged.",
+        "example": "A validated infrastructure change reaches the target branch."
+      }
+    ]
+  }
+];
 ---
 
 <Base
   title="Cloud Governance Platform Engineering"
-  description="Improving the observability, reliability and efficiency of enterprise cloud governance workflows."
+  description="Monitoring infrastructure changes and pipeline health in a shared cloud governance repository."
   shareImage="/social/cloud-governance.png"
   shareImageAlt="Cloud Governance Platform Engineering — Prateek Alakh"
   ogType="article"
 >
   <CaseStudyHero
+    image="/work/cloud-governance.jpg"
     title="Cloud Governance Platform Engineering"
-    summary="Improving the observability, reliability and efficiency of enterprise cloud governance workflows."
-    role="I designed and built the monitoring application and helped introduce Merge Trains."
-    outcome="Teams gained centralized dashboards and alerts for CI/CD activity and spent less effort rebasing and revalidating infrastructure changes."
+    summary="Monitoring infrastructure changes and pipeline health in a shared cloud governance repository."
+    role="I designed and built a monitoring application to improve visibility into cloud governance workflows."
+    outcome="Teams gained centralized dashboards and alerts for jobs, pipelines and merge requests."
   />
 
-  <figure class="flow">
-    <figcaption class="kicker flow-label">How it fits together</figcaption>
-    <p class="flow-kicker">Source</p>
-    <div class="flow-sources centered" aria-label="Source">
-      <span>GitLab</span>
-    </div>
-    <div class="flow-arrow" aria-hidden="true"></div>
-    <ol class="flow-stages">
-      {
-        collectors.map((item) => (
-          <li>
-            <span>{item.index}</span>
-            <strong>{item.title}</strong>
-            <p>{item.summary}</p>
-          </li>
-        ))
-      }
-    </ol>
-    <div class="flow-arrow" aria-hidden="true"></div>
-    <div class="flow-sink">Redis</div>
-    <div class="flow-arrow" aria-hidden="true"></div>
-    <div class="flow-sources centered" aria-label="Metrics path">
-      <span>Metrics exporter</span>
-      <span>VictoriaMetrics</span>
-      <span>Grafana</span>
-    </div>
-  </figure>
+  <ArchitectureExplorer routes={architecture} />
 
   <div class="chapters section">
     <section>
       <h2>The challenge</h2>
       <div class="prose">
         <p>
-          A mature cloud governance repository was being used continuously by multiple SRE teams supporting numerous development teams. It served as a central entry point for infrastructure requests, with changes going through automated validation, Terraform planning, ownership approvals and cost checks before they could be merged.
+          Multiple SRE teams used a shared governance repository for infrastructure requests. Changes passed automated validation, Terraform planning, ownership approvals and cost checks before merging.
         </p>
-        <p>As adoption grew, so did the operational complexity.</p>
+
         <p>
-          There was limited visibility into repository activity, pipeline health and execution performance. Understanding failures, identifying bottlenecks and tracking the overall behaviour of the platform required a dedicated monitoring solution.
+          Teams had limited visibility into repository activity, pipeline health and execution times, making failures and bottlenecks difficult to investigate.
         </p>
         <p>
-          The merge process also introduced friction. Approvers frequently handled multiple infrastructure requests, and repeated rebasing and pipeline execution made the process slower than it needed to be.
+          Approvers also faced repeated rebasing and validation when coordinating multiple infrastructure requests.
         </p>
       </div>
     </section>
@@ -99,9 +119,7 @@ const contribution = [
     <section>
       <h2>A custom observability system</h2>
       <div class="prose">
-        <p>
-          I designed and developed a monitoring solution to provide operational visibility into the governance repository.
-        </p>
+
         <p>
           The application was built using Python and deployed on Google Kubernetes Engine (GKE). It consisted of three independent containers, each responsible for collecting a different category of GitLab information: jobs, pipelines and merge requests.
         </p>
@@ -112,7 +130,7 @@ const contribution = [
           A separate metrics exporter retrieved the consolidated information from Redis, converted it into metrics and exposed them through an HTTP endpoint. The existing VictoriaMetrics infrastructure automatically scraped these metrics, while Grafana provided the visualization layer.
         </p>
         <p>
-          One of the interesting design decisions was introducing Redis between data collection and metric generation. By consolidating the collected information in one place, the exporter could retrieve what it needed through a single lookup rather than coordinating multiple collectors or repeatedly querying the GitLab APIs.
+          Redis separated collection from metric generation. The exporter could retrieve consolidated data in one lookup, reducing coordination between collectors and repeated GitLab API calls.
         </p>
       </div>
     </section>
@@ -137,7 +155,7 @@ const contribution = [
           We also introduced alerting for abnormal failure levels. When failures exceeded expected thresholds, the team received notifications so potential problems could be investigated.
         </p>
         <p>
-          This gave us a much clearer understanding of how the repository was behaving. We could identify recurring failures, observe execution-time trends and use the collected information to improve pipeline performance and operational reliability.
+          The dashboards helped us identify recurring failures and execution-time trends.
         </p>
       </div>
     </section>
@@ -147,9 +165,9 @@ const contribution = [
       <div class="prose">
         <p>Another important improvement was introducing GitLab Merge Trains.</p>
         <p>
-          The governance repository supported multiple SRE teams, each handling infrastructure requests for several development teams. As a result, individual approvers could be responsible for reviewing and merging numerous merge requests.
+          Approvers often reviewed several infrastructure requests at the same time.
         </p>
-        <p>The existing process created unnecessary repetition.</p>
+
         <p>
           Merge requests needed to be rebased against the latest target branch, and all required validation jobs had to pass before merging. If another merge request was merged in the meantime, the remaining requests needed to be rebased again, triggering another round of validation.
         </p>
@@ -187,11 +205,9 @@ const contribution = [
         ))}
       </ul>
       <div class="prose">
+
         <p>
-          Beyond the monitoring solution, I contributed to improving the governance repository's CI/CD workflows and operational maturity.
-        </p>
-        <p>
-          This included helping introduce Merge Trains to reduce repeated rebasing and unnecessary pipeline executions, making the infrastructure request and approval process more efficient for the teams using the repository.
+          I also helped introduce Merge Trains to reduce repeated rebasing and pipeline executions.
         </p>
       </div>
     </section>
@@ -200,16 +216,16 @@ const contribution = [
       <h2>The outcome</h2>
       <div class="prose">
         <p>
-          The governance repository gained a dedicated observability layer, providing visibility into its jobs, pipelines and merge requests through centralized dashboards and alerts.
+          The repository gained dedicated monitoring and alerting for CI/CD activity.
         </p>
         <p>
-          The collected metrics helped the team understand execution patterns, investigate failures and identify opportunities to improve pipeline performance.
+          The collected metrics helped us investigate failures and identify opportunities to improve pipeline performance.
         </p>
         <p>
           The introduction of Merge Trains also streamlined the merge process for teams handling multiple infrastructure requests, reducing the coordination and repeated validation effort associated with rebasing.
         </p>
         <p>
-          For me, the most rewarding part was building something that went beyond monitoring individual pipeline runs. It gave us the visibility needed to understand how an important engineering platform behaved and continuously make it better.
+          I enjoyed being able to use the same monitoring data to understand how the repository behaved over time.
         </p>
       </div>
     </section>

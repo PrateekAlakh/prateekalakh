@@ -1,15 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
 import CaseStudyHero from "../../components/CaseStudyHero.astro";
-
-const pipeline = [
-  "GCP Billing Export",
-  "BigQuery",
-  "Scheduled Queries",
-  "Python ETL",
-  "Cloud SQL",
-  "FinOps Platform",
-];
+import ArchitectureExplorer from "../../components/ArchitectureExplorer.astro";
 
 const questions = [
   "Which teams and applications were responsible for the spending?",
@@ -38,38 +30,94 @@ const contribution = [
   "Participating in architectural discussions as the platform expanded.",
   "Working with the team to evolve the platform based on operational and developer needs.",
 ];
+const architecture = [
+  {
+    "label": "Billing data to cost intelligence",
+    "steps": [
+      {
+        "name": "GCP billing export",
+        "description": "Native billing information is available in BigQuery.",
+        "example": "A day's compute and storage charges enter the export."
+      },
+      {
+        "name": "BigQuery",
+        "description": "Query detailed billing information.",
+        "example": "Costs can be grouped by project and service."
+      },
+      {
+        "name": "Scheduled queries",
+        "description": "Generate summarized cost data for downstream processing.",
+        "example": "Daily spending totals are prepared for ingestion."
+      },
+      {
+        "name": "Python ETL",
+        "description": "Transform, aggregate and enrich cost information with organizational context.",
+        "example": "A project’s spend is attributed to its owning group."
+      },
+      {
+        "name": "Cloud SQL",
+        "description": "Store processed daily cost information.",
+        "example": "The enriched spending breakdown becomes available to applications."
+      },
+      {
+        "name": "FinOps platform",
+        "description": "Present reporting, budget comparisons and optimization insights.",
+        "example": "A team reviews spending against its allocated budget."
+      }
+    ]
+  },
+  {
+    "label": "Cost-saving policy",
+    "steps": [
+      {
+        "name": "Resource scan",
+        "description": "Identify resources that match defined optimization policies.",
+        "example": "A low-utilization VM in a lower environment is identified."
+      },
+      {
+        "name": "Ownership & exclusion",
+        "description": "Check ownership and approved, auditable exceptions.",
+        "example": "An approved exclusion can keep a resource outside automated action."
+      },
+      {
+        "name": "Notify owner",
+        "description": "Give the owning team visibility before applying a policy.",
+        "example": "The team receives notice of the proposed action."
+      },
+      {
+        "name": "Policy action",
+        "description": "Apply the applicable policy while allowing recovery where needed.",
+        "example": "A qualifying idle VM is stopped and can be restarted if required."
+      }
+    ]
+  }
+];
 ---
 
 <Base
   title="FinOps and Cloud Cost Optimization Platform"
-  description="Building visibility, accountability and smarter decision-making into enterprise cloud spending."
+  description="Helping teams understand cloud spending, manage budgets and identify unused or underused resources."
   shareImage="/social/finops.png"
   shareImageAlt="FinOps and Cloud Cost Optimization Platform — Prateek Alakh"
   ogType="article"
 >
   <CaseStudyHero
+    image="/work/finops.jpg"
     title="FinOps and Cloud Cost Optimization Platform"
-    summary="Building visibility, accountability and smarter decision-making into enterprise cloud spending."
-    role="I helped shape the architecture on a three-engineer team and led much of the backend implementation."
-    outcome="Teams gained clearer visibility into cloud spending and ways to estimate costs earlier and identify opportunities to reduce waste."
+    summary="Helping teams understand cloud spending, manage budgets and identify unused or underused resources."
+    role="I worked on a three-engineer team, contributing to the architecture and leading much of the backend implementation."
+    outcome="Teams could track spending and budgets, estimate infrastructure costs and identify opportunities to reduce waste."
   />
 
-  <figure class="flow">
-    <figcaption class="kicker flow-label">How the cost data moves</figcaption>
-    <div class="flow-sources centered" aria-label="Cost intelligence pipeline">
-      {pipeline.map((step) => <span>{step}</span>)}
-    </div>
-  </figure>
+  <ArchitectureExplorer routes={architecture} />
 
   <div class="chapters section">
     <section>
       <h2>Overview</h2>
       <div class="prose">
+
         <p>
-          As cloud adoption grew, so did the challenge of understanding where money was being spent, identifying waste, and making sure infrastructure investments were justified.
-        </p>
-        <p>
-          What started as an effort to improve cloud cost visibility evolved into a broader FinOps platform. It brought together cost reporting, budgeting, resource utilization insights, policy enforcement, ownership information and tools to help development teams make better infrastructure decisions.
+          What began as cloud cost reporting grew into a FinOps platform covering budgets, resource utilization, cost-saving policies, ownership and infrastructure planning.
         </p>
       </div>
     </section>
@@ -78,7 +126,7 @@ const contribution = [
       <h2>The challenge</h2>
       <div class="prose">
         <p>
-          Cloud billing data provided a view of expenditure, but it wasn't enough to answer the questions the organization needed to ask.
+          Cloud billing data showed expenditure. Teams also needed answers to practical questions about ownership, usage and budgets.
         </p>
       </div>
       <ul class="points">
@@ -88,27 +136,20 @@ const contribution = [
           </li>
         ))}
       </ul>
-      <div class="prose">
-        <p>
-          Addressing these questions required more than dashboards. It required a platform that could connect financial data with infrastructure, ownership and operational context.
-        </p>
-      </div>
     </section>
 
     <section>
       <h2>The cost intelligence pipeline</h2>
       <div class="prose">
-        <p>
-          One of the foundational pieces was transforming native cloud billing data into information that was useful for the organization's FinOps processes.
-        </p>
+
         <p>
           Google Cloud billing exports were already available in BigQuery. Scheduled queries generated summarized cost data, which a Python application collected and further processed.
         </p>
         <p>
-          The application transformed, aggregated and enriched daily cost information according to organizational requirements, including project, service and ownership dimensions. The resulting data was stored in Cloud SQL and consumed by the FinOps platform and other services.
+          The Python application aggregated and enriched daily cost data by project, service and owner. It stored the processed data in Cloud SQL for the FinOps platform and other services.
         </p>
         <p>
-          This separated the collection of native billing information from the business-oriented cost intelligence needed by the organization. The processed data supported cost reporting, spending trends, ownership-based analysis, budget calculations and other platform capabilities.
+          Separating raw billing data from processed cost data supported reporting, ownership-based analysis and budget calculations.
         </p>
       </div>
     </section>
@@ -117,7 +158,7 @@ const contribution = [
       <h2>Cost visibility and budgeting</h2>
       <div class="prose">
         <p>
-          The platform provided a centralized view of cloud expenditure, allowing teams to understand spending across different organizational dimensions.
+          Teams could review spending across projects, services and organizational groups.
         </p>
       </div>
       <ul class="points">
@@ -131,9 +172,7 @@ const contribution = [
         <p>
           The budgeting model connected projects to an organizational structure based on PPS Families. Budgets were allocated at the project level, and projects were expected to belong to an active PPS Family.
         </p>
-        <p>
-          This helped establish a clearer relationship between cloud expenditure, organizational ownership and financial accountability.
-        </p>
+
       </div>
     </section>
 
@@ -141,34 +180,30 @@ const contribution = [
       <h2>From visibility to cost optimization</h2>
       <div class="prose">
         <p>
-          One of the most interesting parts of the work was moving beyond reporting and introducing automated cost-saving policies.
+          We introduced automated cost-saving policies, starting with compute resources.
         </p>
         <p>
           Compute resources represented a significant portion of cloud expenditure. An initial cost-reduction initiative focused on identifying virtual machines in lower environments that were running for extended periods while showing consistently low CPU utilization.
         </p>
-        <p>The idea evolved into a more systematic policy enforcement approach.</p>
+
         <p>
-          The platform could identify resources that matched defined cost-saving policies and notify their owners before action was taken. Teams had an opportunity to bring resources back if they still needed them. Many resources were never restarted, indicating that they were no longer required.
+          The platform identified resources that matched policies and notified their owners before taking action. Teams could restart resources if they were needed. Many were never restarted.
         </p>
         <p>
-          Not every application could be treated the same way. Some environments had complex dependencies or recovery considerations. These cases were handled individually, with exclusions and timelines where teams needed more time to improve their systems.
+          Applications with complex dependencies or recovery requirements were handled individually, with exclusions and timelines when teams needed time to adapt.
         </p>
-        <p>
-          This made policy enforcement more than a simple shutdown mechanism. It became a way to introduce consistent cost-saving practices while accounting for real application requirements.
-        </p>
+
       </div>
     </section>
 
     <section>
       <h2>Exclusion management</h2>
       <div class="prose">
-        <p>Automated policies need a way to handle legitimate exceptions.</p>
+
         <p>
-          Rather than treating exclusions as informal overrides, the platform managed them through code-based configurations. This provided a controlled process with justification, appropriate approvals and an auditable history of changes.
+          Exclusions were managed through code-based configurations, requiring justification and appropriate approvals and keeping an auditable history of changes.
         </p>
-        <p>
-          The intention was to make exceptions traceable and accountable while allowing teams to operate applications that genuinely needed different treatment.
-        </p>
+
       </div>
     </section>
 
@@ -179,10 +214,10 @@ const contribution = [
           The platform also provided visibility into resource configurations, utilization and associated costs, helping teams identify opportunities to improve efficiency. Google Cloud's native recommendations were used as inputs to the optimization process.
         </p>
         <p>
-          An important principle was that rightsizing should not mean selecting the smallest or cheapest possible machine. The right configuration depends on the application's requirements, workload characteristics and ability to scale.
+          Rightsizing recommendations needed to account for application requirements, workload characteristics and scaling behavior.
         </p>
         <p>
-          Actual machine configuration changes were handled through a separate centralized provisioning and governance capability. The FinOps platform supported the decision-making process through reporting, recommendations and visibility rather than directly changing machine types.
+          A separate centralized provisioning and governance capability handled machine configuration changes. The FinOps platform provided the reporting and recommendations used to inform those decisions.
         </p>
       </div>
     </section>
@@ -191,22 +226,22 @@ const contribution = [
       <h2>Making infrastructure costs easier to understand</h2>
       <div class="prose">
         <p>
-          Another developer-focused capability was the Cost Estimation Tool. The idea was simple: developers should be able to understand the potential cost of their infrastructure before they started building it.
+          The Cost Estimation Tool helped developers understand potential infrastructure costs before building.
         </p>
         <p>
           Users could select multiple Google Cloud services, provide the configuration details requested for each service and generate an estimated cost. Behind the scenes, the tool used Google's pricing calculator API while following organizational FinOps conventions.
         </p>
         <p>
-          It also provided budget comparisons and recommendations, helping developers get an idea of the financial commitment associated with their proposed infrastructure. The tool was intended to make early-stage cost planning easier, rather than serve as a provisioning or approval workflow.
+          Budget comparisons and recommendations supported early-stage cost planning.
         </p>
         <p>
-          There were also ideas for taking the tool further. Inspired by how people compare electronic products before purchasing them, the vision was to let developers compare different cloud services and configurations against their actual application requirements.
+          I also explored a future enhancement inspired by how people compare electronics before buying them.
         </p>
         <p>
-          Instead of looking at cost in isolation, a decision matrix could present capabilities, performance considerations, pricing and other relevant criteria side by side. Developers could prioritize the factors that mattered most to their application and make a more objective decision.
+          A decision matrix could compare cloud services and configurations by capabilities, performance and pricing, with developers prioritizing the criteria that mattered to their application.
         </p>
         <p>
-          The cheapest option isn't always the right one. The aim was to help developers understand the trade-offs and choose the most suitable solution for their needs. These comparisons and decision matrices remained part of the future vision rather than completed functionality.
+          The comparison and decision-matrix features remained proposals for future development.
         </p>
       </div>
     </section>
@@ -215,11 +250,9 @@ const contribution = [
       <h2>My contribution</h2>
       <div class="prose">
         <p>
-          I worked as part of a three-engineer team, contributing across the platform rather than owning just one isolated component.
+          I worked as part of a three-engineer team.
         </p>
-        <p>
-          I helped shape the architecture and design of the solution, and took primary engineering ownership of much of its backend implementation.
-        </p>
+
       </div>
       <ul class="points">
         {contribution.map((item) => (
@@ -230,7 +263,7 @@ const contribution = [
       </ul>
       <div class="prose">
         <p>
-          The architecture and direction were shaped collaboratively, with responsibilities distributed across the team as the platform matured. I contributed to a significant portion of the implementation, particularly across the backend and the platform's core workflows.
+          We shaped the architecture and direction together, with responsibilities distributed as the platform matured.
         </p>
       </div>
     </section>
@@ -238,18 +271,14 @@ const contribution = [
     <section>
       <h2>The outcome</h2>
       <div class="prose">
+
         <p>
-          The platform evolved from an effort to understand cloud expenditure into a broader approach to cloud financial management.
+          The platform gave teams clearer cost attribution, budget visibility and a consistent way to identify and address underused resources. Developers could also consider estimated costs earlier in infrastructure planning.
         </p>
         <p>
-          It helped the organization move toward more informed spending decisions, better resource utilization, clearer ownership and more consistent cost-saving practices. It also established a foundation for developers to consider financial implications earlier in the infrastructure lifecycle.
+          I enjoyed turning billing data into something teams could use to make practical engineering decisions.
         </p>
-        <p>
-          What I found particularly rewarding was seeing the numbers become meaningful: understanding where money was going, identifying opportunities to reduce waste, and building systems that could turn those insights into practical improvements.
-        </p>
-        <p>
-          Cloud cost optimization isn't just about spending less. It's about making better decisions about the resources we use, why we use them and the value they deliver.
-        </p>
+
       </div>
     </section>
   </div>

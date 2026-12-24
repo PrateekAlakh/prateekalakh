@@ -4,17 +4,37 @@ interface Props {
   summary: string;
   role: string;
   outcome: string;
+  image: string;
 }
 
-const { title, summary, role, outcome } = Astro.props;
+const { title, summary, role, outcome, image } = Astro.props;
 ---
 
-<header class="page-hero">
-  <p class="eyebrow"><a href="/built">Things I've Built</a></p>
-  <h1 class="wide-title">{title}</h1>
-  <div class="lede">
-    <p>{summary}</p>
-    <p><strong>My role</strong> — {role}</p>
-    <p><strong>Outcome</strong> — {outcome}</p>
+<header class="case-hero">
+  <a class="case-back" href="/built">← Things I've Built</a>
+  <div class="case-intro">
+    <div>
+      <h1>{title}</h1>
+      <p class="lede">{summary}</p>
+    </div>
+    <img src={image} alt="" width="1200" height="800" />
+  </div>
+  <div class="case-summary">
+    <div><h2>My role</h2><p>{role}</p></div>
+    <div><h2>Outcome</h2><p>{outcome}</p></div>
   </div>
 </header>
+
+<style>
+  .case-hero { padding-block: 2rem 2.5rem; }
+  .case-back { display: inline-block; margin-bottom: 1.25rem; color: var(--accent); font-size: .9rem; font-weight: 600; }
+  .case-intro { display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; gap: clamp(1.5rem, 4vw, 3rem); }
+  .case-intro h1 { font-size: clamp(2.15rem, 4.2vw, 3.6rem); max-width: none; line-height: 1.08; }
+  .case-intro .lede { margin: 1rem 0 0; }
+  .case-intro img { width: 100%; height: auto; border-radius: .85rem; border: 1px solid var(--surface-border); }
+  .case-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem; }
+  .case-summary > div { padding: 1.1rem 1.25rem; background: var(--surface); border: 1px solid var(--surface-border); border-radius: .75rem; }
+  .case-summary h2 { font-size: 1rem; margin: 0 0 .45rem; }
+  .case-summary p { margin: 0; color: var(--muted); line-height: 1.6; }
+  @media (max-width: 720px) { .case-intro, .case-summary { grid-template-columns: 1fr; } }
+</style>

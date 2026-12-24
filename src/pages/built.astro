@@ -3,107 +3,184 @@ import Base from "../layouts/Base.astro";
 
 const work = [
   {
-    title: "Multi-Cloud Asset Management Platform",
-    copy: "A platform for discovering, enriching and synchronizing cloud infrastructure data across multiple providers.",
+    title: "Multi-cloud asset management",
+    copy: "Discovering cloud resources and keeping enterprise inventory up to date.",
     href: "/built/cloud-assets",
+    image: "/work/cloud-assets.jpg",
+    alt: "Cloud infrastructure connected to a central inventory database",
   },
   {
-    title: "Cloud Governance Platform Engineering",
-    copy: "Improving the observability, reliability and efficiency of enterprise cloud governance workflows.",
+    title: "Cloud governance",
+    copy: "Making infrastructure pipelines easier to monitor and operate.",
     href: "/built/cloud-governance",
+    image: "/work/cloud-governance.jpg",
+    alt: "A branching pipeline with connected workflow and monitoring nodes",
   },
   {
-    title: "Cloud Security Intelligence and Remediation Platform",
-    copy: "A multi-cloud platform connecting security findings with resource ownership, operational visibility and automated remediation.",
+    title: "Cloud security & remediation",
+    copy: "Connecting security findings to the teams responsible for resolving them.",
     href: "/built/cloud-security",
+    image: "/work/cloud-security.jpg",
+    alt: "Cloud security alerts flowing through a shield into a response workflow",
   },
   {
-    title: "FinOps and Cloud Cost Optimization Platform",
-    copy: "Building visibility, accountability and smarter decision-making into enterprise cloud spending.",
+    title: "FinOps & cost optimization",
+    copy: "Helping teams understand cloud spending and identify opportunities to reduce waste.",
     href: "/built/finops",
+    image: "/work/finops.jpg",
+    alt: "Cloud resources with spending charts and a budget gauge",
   },
 ];
-
 ---
 
 <Base
   title="Things I've Built"
   description="Cloud engineering projects across asset management, governance, security, and FinOps."
 >
-  <header class="page-hero">
-    <p class="eyebrow">Things I've Built</p>
-    <h1 class="wide-title">
-      Building platforms for<br />
-      the cloud.
-    </h1>
-    <div class="lede">
-      <p>
-        A look at the challenges, engineering decisions, and outcomes behind my work in cloud infrastructure.
-      </p>
-    </div>
+  <header class="page-hero work-hero">
+    <h1>Things I've Built</h1>
+    <p class="lede">Some of the projects I've worked on and the engineering problems I've helped solve.</p>
   </header>
 
-  <section class="work-grid section" aria-label="Work projects">
-    {
-      work.map((item) => (
-        <article class="story">
-          <a class="story-card" href={item.href}>
+  <section class="work-grid" aria-label="Work projects">
+    {work.map((item) => (
+      <article class="work-project">
+        <a class="work-card" href={item.href}>
+          <div class="work-preview">
+            <img src={item.image} alt={item.alt} width="1200" height="800" />
+          </div>
+          <div class="work-details">
             <h2>{item.title}</h2>
             <p>{item.copy}</p>
-            <span class="story-more">Read the story</span>
-          </a>
-        </article>
-      ))
-    }
-
+            <span class="work-more">View project <span aria-hidden="true">→</span></span>
+          </div>
+        </a>
+      </article>
+    ))}
   </section>
-
-  <a class="pager" href="/explored">
-    <small>Next</small>
-    <span>Things I've Explored</span>
-  </a>
 </Base>
 
 <style>
+  .work-hero {
+    padding-block: clamp(2.65rem, 6vw, 4rem) 2rem;
+    text-align: center;
+  }
+
+  .work-hero h1 {
+    margin-inline: auto;
+    font-size: clamp(2.75rem, 6vw, 4.5rem);
+    letter-spacing: -0.06em;
+    line-height: 1;
+  }
+
+  .work-hero .lede {
+    margin: 1rem auto 0;
+    max-width: 43rem;
+    font-size: 1.1rem;
+    text-wrap: balance;
+  }
+
   .work-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-    gap: 1rem;
-    padding-top: 0.5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1rem, 3vw, 1.75rem);
+    padding-bottom: clamp(3rem, 7vw, 5rem);
   }
 
-  .story {
-    max-width: none;
+  .work-project {
+    min-width: 0;
     display: flex;
-    padding: 0;
-    border: 0;
   }
 
-  .story-card {
+  .work-card {
     display: flex;
     flex: 1;
     flex-direction: column;
-    margin: 0;
-    padding: 1.5rem;
+    overflow: hidden;
+    color: var(--ink);
     background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 0.75rem;
+    border: 1px solid var(--surface-border);
+    border-radius: 0.85rem;
+    text-decoration: none;
+    transition: border-color 200ms ease, box-shadow 200ms ease;
   }
 
-  .story-card:is(:hover, :focus-visible) {
-    background: var(--surface);
-    border-color: var(--accent-soft);
+  .work-preview {
+    overflow: hidden;
+    border-bottom: 1px solid var(--surface-border);
   }
 
-  .story-card h2 {
-    margin: 0 0 0.75rem;
-    font-weight: 650;
-    font-size: clamp(1.3rem, 2.5vw, 1.85rem);
-    line-height: 1.2;
-    letter-spacing: -0.04em;
+  .work-preview img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    transition: transform 260ms ease;
   }
 
-  .story-card p {
+  .work-details {
+    display: flex;
     flex: 1;
+    flex-direction: column;
+    padding: clamp(1rem, 2.5vw, 1.45rem);
+  }
+
+  .work-details h2 {
+    margin: 0 0 0.5rem;
+    font-size: clamp(1.25rem, 2.4vw, 1.65rem);
+    font-weight: 650;
+    letter-spacing: -0.035em;
+    line-height: 1.2;
+  }
+
+  .work-details p {
+    flex: 1;
+    margin: 0 0 1rem;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  .work-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.9rem;
+    font-weight: 650;
+    color: var(--accent);
+  }
+
+  .work-more span {
+    transition: transform 200ms ease;
+  }
+
+  .work-card:is(:hover, :focus-visible) {
+    border-color: var(--accent);
+    box-shadow: 0 5px 20px rgb(0 0 0 / 7%);
+  }
+
+  .work-card:is(:hover, :focus-visible) img {
+    transform: scale(1.035);
+  }
+
+  .work-card:is(:hover, :focus-visible) .work-more span {
+    transform: translateX(4px);
+  }
+
+  @media (max-width: 640px) {
+    .work-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .work-card, .work-preview img, .work-more span {
+      transition: none;
+    }
+
+    .work-card:is(:hover, :focus-visible) img,
+    .work-card:is(:hover, :focus-visible) .work-more span {
+      transform: none;
+    }
   }
 </style>
