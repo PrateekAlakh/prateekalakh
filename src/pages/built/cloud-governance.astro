@@ -28,7 +28,7 @@ const architecture = [
         "example": "A pipeline completes and its execution status becomes available."
       },
       {
-        "name": "Python collectors",
+        "name": "Job, pipeline & merge request collectors",
         "description": "Three independent collectors gather operational information approximately every two minutes.",
         "example": "The job collector records execution status and runtime."
       },
@@ -84,7 +84,7 @@ const architecture = [
 
 <Base
   title="Cloud Governance Platform Engineering"
-  description="Monitoring infrastructure changes and pipeline health in a shared cloud governance repository."
+  description="Teams used GitLab to manage infrastructure changes, but recurring failures and slow pipelines were hard to spot."
   shareImage="/social/cloud-governance.png"
   shareImageAlt="Cloud Governance Platform Engineering — Prateek Alakh"
   ogType="article"
@@ -92,12 +92,12 @@ const architecture = [
   <CaseStudyHero
     image="/work/cloud-governance.jpg"
     title="Cloud Governance Platform Engineering"
-    summary="Monitoring infrastructure changes and pipeline health in a shared cloud governance repository."
+    summary="Teams used GitLab to manage infrastructure changes, but recurring failures and slow pipelines were hard to spot."
     role="I designed and built a monitoring application to improve visibility into cloud governance workflows."
     outcome="Teams gained centralized dashboards and alerts for jobs, pipelines and merge requests."
   />
 
-  <ArchitectureExplorer routes={architecture} />
+  <ArchitectureExplorer title="How monitoring works" routes={architecture.slice(0, 1)} />
 
   <div class="chapters section">
     <section>
@@ -121,16 +121,10 @@ const architecture = [
       <div class="prose">
 
         <p>
-          The application was built using Python and deployed on Google Kubernetes Engine (GKE). It consisted of three independent containers, each responsible for collecting a different category of GitLab information: jobs, pipelines and merge requests.
+          Three independent Python collectors ran on Google Kubernetes Engine, one each for jobs, pipelines and merge requests. About every two minutes, they pulled data from GitLab and wrote it to a shared Redis instance.
         </p>
         <p>
-          Each collector periodically retrieved information from the GitLab APIs, approximately every two minutes, and stored the collected data in a shared Redis instance.
-        </p>
-        <p>
-          A separate metrics exporter retrieved the consolidated information from Redis, converted it into metrics and exposed them through an HTTP endpoint. The existing VictoriaMetrics infrastructure automatically scraped these metrics, while Grafana provided the visualization layer.
-        </p>
-        <p>
-          Redis separated collection from metric generation. The exporter could retrieve consolidated data in one lookup, reducing coordination between collectors and repeated GitLab API calls.
+          Redis gave the metrics exporter one place to read from, so it could publish metrics without making its own GitLab API calls or coordinating with the collectors.
         </p>
       </div>
     </section>
@@ -190,6 +184,7 @@ const architecture = [
           The train's validation process helped identify integration issues before changes reached the target branch, reducing the manual effort involved in coordinating multiple infrastructure changes.
         </p>
       </div>
+      <ArchitectureExplorer title="Follow a merge request" routes={architecture.slice(1)} idPrefix="merge-train" />
     </section>
 
     <section>

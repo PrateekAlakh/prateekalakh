@@ -1,28 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
 import CaseStudyHero from "../../components/CaseStudyHero.astro";
-import ArchitectureExplorer from "../../components/ArchitectureExplorer.astro";
-
-const stages = [
-  {
-    index: "01",
-    title: "Discovery and enrichment",
-    summary: "Collect infrastructure data and add the ownership and business context that makes it useful.",
-    copy: "Infrastructure information was collected from cloud APIs, asset inventory exports and internal data sources. Resource details were combined with ownership, team and business information to create a more complete picture of each asset.",
-  },
-  {
-    index: "02",
-    title: "Transformation",
-    summary: "Validate, clean and map the data to fit the existing enterprise data model.",
-    copy: "The collected data was validated, cleaned and enriched. This stage also handled mapping cloud resources to the existing ServiceNow CMDB classes and relationships. Working within an established CMDB structure presented its own challenges. Cloud resources did not always have a direct equivalent in the existing data model, so the mappings had to account for both the available fields and the relationships expected by the CMDB.",
-  },
-  {
-    index: "03",
-    title: "Synchronization",
-    summary: "Validate the proposed changes through dry runs, then synchronize the data.",
-    copy: "The transformed data was synchronized with the appropriate CMDB classes. Dry-run execution allowed proposed changes to be validated before they were applied.",
-  },
-];
+import CloudAssetWalkthrough from "../../components/CloudAssetWalkthrough.astro";
 
 const decisions = [
   {
@@ -40,10 +19,6 @@ const decisions = [
   {
     title: "Dependency-aware scheduling",
     copy: "Jobs followed a deliberate sequence, starting with reference data synchronization and cloud hierarchy before moving on to compute, networking and other resource categories. Different schedules helped avoid overwhelming cloud APIs and databases.",
-  },
-  {
-    title: "Flexible data modelling",
-    copy: "Resource types were mapped to the appropriate existing CMDB classes and relationships, working within the constraints of an established enterprise data model.",
   },
 ];
 
@@ -69,38 +44,6 @@ const operations = [
     copy: "Services ran on different schedules to manage API usage, database load and processing dependencies.",
   },
 ];
-const architecture = [
-  {
-    "label": "Cloud inventory to ServiceNow",
-    "steps": [
-      {
-        "name": "Cloud APIs",
-        "description": "Cloud-specific collectors discover resources across GCP, Azure, OCI and AWS.",
-        "example": "A compute instance appears in a cloud inventory."
-      },
-      {
-        "name": "Discovery & enrichment",
-        "description": "Combine infrastructure information with ownership, team and business information.",
-        "example": "The instance is associated with its application and owning team."
-      },
-      {
-        "name": "Transformation",
-        "description": "Validate and map cloud resources to the appropriate CMDB classes and relationships.",
-        "example": "The enriched instance maps to a configuration item and its relationships."
-      },
-      {
-        "name": "Dry run",
-        "description": "Review proposed changes before synchronization.",
-        "example": "A preview lists the proposed new or updated configuration item."
-      },
-      {
-        "name": "ServiceNow CMDB",
-        "description": "Synchronize validated resource records with the enterprise inventory.",
-        "example": "The configuration item is available with its ownership context."
-      }
-    ]
-  }
-];
 ---
 
 <Base
@@ -118,51 +61,32 @@ const architecture = [
     outcome="Automated inventory synchronization across GCP, Azure, OCI and AWS into ServiceNow CMDB."
   />
 
-  <ArchitectureExplorer routes={architecture} />
+  <CloudAssetWalkthrough />
 
   <div class="chapters section">
     <section>
       <h2>The challenge</h2>
       <div class="prose">
-
         <p>
-          The enterprise ServiceNow Configuration Management Database (CMDB) had no automated way to track cloud resources. Data was spread across cloud providers and internal systems, making it difficult to maintain a consistent inventory.
+          ServiceNow had no automated way to track cloud resources in its Configuration Management Database (CMDB). Inventory data was spread across providers and internal systems, and some projects were missing reliable ownership or business classification.
         </p>
-        <p>
-          Project ownership and business classification were also incomplete. Each resource needed context about its owning team, business family and supported services.
-        </p>
-
       </div>
     </section>
 
     <section>
       <h2>The approach</h2>
       <div class="prose">
-
-        <p>The platform was designed around three stages.</p>
+        <p>
+          Cloud resources didn’t always fit neatly into the existing CMDB model. We mapped each resource type to the appropriate ServiceNow class, accounting for the fields we had and the relationships ServiceNow expected.
+        </p>
+        <p>
+          We used dry runs to see what the sync would change before it wrote anything to ServiceNow. That gave us a chance to check the mapping against the inventory we expected to see.
+        </p>
       </div>
-      <ol class="points">
-        {
-          stages.map((stage) => (
-            <li>
-              <strong>
-                {stage.index}. {stage.title}
-              </strong>
-              <p>{stage.copy}</p>
-            </li>
-          ))
-        }
-      </ol>
     </section>
 
     <section>
       <h2>Architecture</h2>
-      <div class="prose">
-        <p>
-          We started with GCP and extended the processing model to Azure, OCI and AWS.
-        </p>
-        <p>A few architectural decisions helped keep the platform manageable as its scope grew.</p>
-      </div>
       <ul class="points">
         {
           decisions.map((item) => (
@@ -226,7 +150,7 @@ const architecture = [
           I owned the initial solution architecture, technical evaluation, proof of concept and end-to-end GCP implementation. I also took responsibility for deployment workflows, job management and the operational aspects of the platform.
         </p>
         <p>
-          As the platform expanded, I led and mentored two engineers, helping them understand the architecture, contribute to the implementation and extend resource coverage. The solution grew beyond its original GCP scope to support Azure, OCI and AWS.
+          As the platform expanded, I led and mentored two engineers, helping them contribute to the implementation and extend resource coverage.
         </p>
         <p>
           I also coordinated with the asset management team to work within the existing enterprise data model and keep the architecture maintainable as resource coverage grew.
@@ -238,14 +162,7 @@ const architecture = [
       <h2>The outcome</h2>
       <div class="prose">
         <p>
-          The platform automated cloud inventory synchronization into the enterprise CMDB.
-        </p>
-        <p>
-          Independent collection workflows, shared processing stages and targeted recovery made it possible to extend the platform to additional providers.
-        </p>
-
-        <p>
-          I enjoyed seeing the proof of concept become a platform that other engineers could extend and operate.
+          The initial GCP proof of concept became a deployed platform that synchronized inventory from GCP, Azure, OCI and AWS into ServiceNow. Other engineers could extend resource coverage and operate the platform as it grew.
         </p>
       </div>
     </section>

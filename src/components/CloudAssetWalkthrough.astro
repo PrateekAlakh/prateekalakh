@@ -1,0 +1,227 @@
+---
+const sources = [
+  { name: "BigQuery", data: "Inventory and tags" },
+  { name: "Firestore", data: "Team ownership" },
+  { name: "Cloud SQL", data: "Business context" },
+  { name: "GCP API", data: "VM configuration" },
+  { name: "Scripts", data: "OS and software details" },
+];
+
+const steps = [
+  { title: "Staged VM", detail: "The staged VM record brings together inventory and machine details from the source systems.", fields: [["Resource", "vm-orders-01"], ["Provider", "GCP"], ["Zone", "us-central1-a"]] },
+  { title: "Enrich", detail: "Internal ownership data connects the VM to an application and team.", fields: [["Resource", "vm-orders-01"], ["Application", "Orders"], ["Owning team", "Commerce"]] },
+  { title: "Map", detail: "The pipeline validates the record and maps it to a configuration item and its relationships.", fields: [["Configuration item", "vm-orders-01"], ["Item type", "Virtual machine"], ["Supports", "Orders"]] },
+  { title: "Dry run", detail: "The preview shows the proposed update before anything is written to ServiceNow.", fields: [["Proposed action", "Update existing item"], ["Owning team", "Empty → Commerce"], ["Write status", "Preview only"]] },
+  { title: "Sync", detail: "A synchronization run applies the validated change to the ServiceNow CMDB.", fields: [["Configuration item", "vm-orders-01"], ["Owning team", "Commerce"], ["Write status", "Updated"]] },
+];
+---
+
+<cloud-asset-walkthrough aria-labelledby="asset-flow-title">
+  <h2 id="asset-flow-title">From cloud inventory to ServiceNow</h2>
+  <p>Follow the GCP data flow from source records to a ServiceNow configuration item.</p>
+
+  <ul class="providers" aria-label="GCP inventory data sources">
+    {sources.map((source) => <li><strong>{source.name}</strong><span>{source.data}</span></li>)}
+  </ul>
+  <div class="join" aria-hidden="true"></div>
+  <div class="staging">
+    <strong>NoSQL staging</strong>
+    <span>Bring records together, validate fields and relationships, and clean up stale data.</span>
+  </div>
+  <div class="stage-arrow" aria-hidden="true">↓</div>
+
+  <ol class="pipeline" aria-label="Processing stages">
+    {steps.map((step, index) => (
+      <li>
+        <button type="button" data-step={index} aria-pressed={index === 0 ? "true" : "false"} aria-controls="asset-example">{step.title}</button>
+      </li>
+    ))}
+  </ol>
+
+  <section class="walkthrough" aria-label="Sample VM walkthrough">
+    <div class="walkthrough-header">
+      <h3>Follow a sample VM</h3>
+      <div class="controls">
+        <button type="button" data-prev aria-label="Previous step" disabled>←</button>
+        <button type="button" data-next aria-label="Next step">→</button>
+      </div>
+    </div>
+    <div id="asset-example" aria-live="polite">
+      {steps.map((step, index) => (
+        <div data-example hidden={index !== 0}>
+          <p class="step-label">Step {index + 1} of {steps.length} · {step.title}</p>
+          <p>{step.detail}</p>
+          <dl>
+            {step.fields.map(([label, value]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+          </dl>
+        </div>
+      ))}
+    </div>
+  </section>
+</cloud-asset-walkthrough>
+
+<script>
+  class CloudAssetWalkthrough extends HTMLElement {
+    connectedCallback() {
+      const steps = [...this.querySelectorAll<HTMLButtonElement>("[data-step]")];
+      const examples = [...this.querySelectorAll<HTMLElement>("[data-example]")];
+      const previous = this.querySelector<HTMLButtonElement>("[data-prev]")!;
+      const next = this.querySelector<HTMLButtonElement>("[data-next]")!;
+      const last = steps.length - 1;
+      let current = 0;
+
+      const show = (index: number) => {
+        current = index;
+        steps.forEach((step, position) => step.setAttribute("aria-pressed", String(position === current)));
+        examples.forEach((example, position) => { example.hidden = position !== current; });
+        previous.disabled = current === 0;
+        next.disabled = current === last;
+      };
+
+      steps.forEach((step, index) => { step.onclick = () => show(index); });
+      previous.onclick = () => show(current - 1);
+      next.onclick = () => show(current + 1);
+      show(0);
+    }
+  }
+
+  customElements.define("cloud-asset-walkthrough", CloudAssetWalkthrough);
+</script>
+
+<style>
+  cloud-asset-walkthrough {
+    display: block;
+    margin-bottom: 2rem;
+    padding: clamp(1rem, 3vw, 2rem);
+    border: 1px solid var(--surface-border);
+    border-radius: 1rem;
+    background: var(--surface);
+  }
+
+  h2, h3, p { margin: 0; }
+  h2 { font-size: clamp(1.45rem, 3vw, 2rem); }
+  p { margin-top: .45rem; color: var(--muted); line-height: 1.55; }
+
+  .providers, .pipeline {
+    display: grid;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    text-align: center;
+  }
+
+  .providers {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: .5rem;
+    margin-top: 1.35rem;
+  }
+
+  .providers li {
+    position: relative;
+    padding: .6rem .2rem;
+    border: 1px solid var(--surface-border);
+    border-radius: .55rem;
+    background: var(--bg);
+  }
+
+  .providers span { display: block; color: var(--muted); font-size: .8rem; }
+  .providers li::after, .join::after {
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    height: .75rem;
+    content: "";
+    border-left: 1px solid var(--accent-soft);
+  }
+
+  .join {
+    position: relative;
+    margin: .75rem 10% .75rem;
+    border-top: 1px solid var(--accent-soft);
+  }
+
+  .staging {
+    max-width: 32rem;
+    margin-inline: auto;
+    padding: .65rem;
+    text-align: center;
+    border: 1px solid var(--surface-border);
+    border-radius: .55rem;
+    background: var(--bg);
+  }
+
+  .staging span { display: block; color: var(--muted); font-size: .9rem; }
+  .stage-arrow { text-align: center; color: var(--accent-soft); }
+
+  .pipeline {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: .85rem;
+  }
+
+  .pipeline li { position: relative; }
+  .pipeline li:not(:last-child)::after {
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    width: .85rem;
+    content: "→";
+    transform: translateY(-50%);
+    color: var(--accent-soft);
+  }
+
+  button {
+    min-height: 44px;
+    padding: .4rem .65rem;
+    border: 1px solid var(--surface-border);
+    border-radius: .5rem;
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .pipeline button { width: 100%; }
+  button:hover:not(:disabled), button[aria-pressed="true"] { border-color: var(--accent); }
+  button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 12%, var(--bg)); }
+  button:disabled { opacity: .45; cursor: default; }
+
+  .walkthrough {
+    margin-top: 1.25rem;
+    padding: 1rem;
+    border: 1px solid var(--surface-border);
+    border-radius: .65rem;
+    background: var(--bg);
+  }
+
+  .walkthrough-header, .controls { display: flex; align-items: center; gap: .5rem; }
+  .walkthrough-header { justify-content: space-between; flex-wrap: wrap; }
+  .controls button { min-width: 44px; }
+  .step-label { margin-top: .85rem; color: var(--accent-soft); font-size: .85rem; font-weight: 600; }
+
+  dl { margin: .75rem 0 0; }
+  dl div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: .5rem;
+    padding-block: .35rem;
+    border-top: 1px solid var(--surface-border);
+  }
+  dt { color: var(--muted); }
+  dd { margin: 0; overflow-wrap: anywhere; }
+
+  @media (max-width: 600px) {
+    .providers { display: flex; flex-wrap: wrap; justify-content: center; }
+    .providers li { padding-inline: .55rem; }
+    .providers li::after { display: none; }
+    .join { border: 0; height: .75rem; margin-block: 0; }
+    .join::after { top: 0; }
+    .pipeline { grid-template-columns: 1fr; }
+    .pipeline li:not(:last-child)::after {
+      left: calc(50% - .425rem);
+      top: calc(100% + .425rem);
+      content: "↓";
+      line-height: .85rem;
+    }
+  }
+</style>
