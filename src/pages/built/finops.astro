@@ -37,32 +37,32 @@ const architecture = [
       {
         "name": "GCP billing export",
         "description": "Native billing information is available in BigQuery.",
-        "example": "A day's compute and storage charges enter the export."
+        "example": "Compute charges for a sample test VM land in the billing export."
       },
       {
         "name": "BigQuery",
         "description": "Query detailed billing information.",
-        "example": "Costs can be grouped by project and service."
+        "example": "The VM’s charge can be queried under its project and compute service."
       },
       {
         "name": "Scheduled queries",
         "description": "Generate summarized cost data for downstream processing.",
-        "example": "Daily spending totals are prepared for ingestion."
+        "example": "Scheduled queries roll the charge into daily project and service totals."
       },
       {
         "name": "Python ETL",
         "description": "Transform, aggregate and enrich cost information with organizational context.",
-        "example": "A project’s spend is attributed to its owning group."
+        "example": "The Python job adds the project’s owning team to the daily cost record."
       },
       {
         "name": "Cloud SQL",
         "description": "Store processed daily cost information.",
-        "example": "The enriched spending breakdown becomes available to applications."
+        "example": "The daily total, including the VM’s charge, is stored with its ownership context."
       },
       {
         "name": "FinOps platform",
         "description": "Present reporting, budget comparisons and optimization insights.",
-        "example": "A team reviews spending against its allocated budget."
+        "example": "The owning team can see the compute spend in its project totals and compare it with its budget."
       }
     ]
   },
@@ -72,22 +72,22 @@ const architecture = [
       {
         "name": "Resource scan",
         "description": "Identify resources that match defined optimization policies.",
-        "example": "A low-utilization VM in a lower environment is identified."
+        "example": "The same test VM has been running with consistently low CPU usage."
       },
       {
         "name": "Ownership & exclusion",
         "description": "Check ownership and approved, auditable exceptions.",
-        "example": "An approved exclusion can keep a resource outside automated action."
+        "example": "The scan finds the VM’s owner and checks for an approved exclusion before proceeding."
       },
       {
         "name": "Notify owner",
         "description": "Give the owning team visibility before applying a policy.",
-        "example": "The team receives notice of the proposed action."
+        "example": "With no approved exclusion, the owning team gets notice before the VM is stopped."
       },
       {
         "name": "Policy action",
         "description": "Apply the applicable policy while allowing recovery where needed.",
-        "example": "A qualifying idle VM is stopped and can be restarted if required."
+        "example": "The qualifying VM is stopped. The team can restart it if it’s still needed."
       }
     ]
   }
@@ -96,7 +96,7 @@ const architecture = [
 
 <Base
   title="FinOps and Cloud Cost Optimization Platform"
-  description="Helping teams understand cloud spending, manage budgets and identify unused or underused resources."
+  description="Which team owns this cloud spend, and what can they do about it? This platform helped teams answer both questions."
   shareImage="/social/finops.png"
   shareImageAlt="FinOps and Cloud Cost Optimization Platform — Prateek Alakh"
   ogType="article"
@@ -104,12 +104,12 @@ const architecture = [
   <CaseStudyHero
     image="/work/finops.jpg"
     title="FinOps and Cloud Cost Optimization Platform"
-    summary="Helping teams understand cloud spending, manage budgets and identify unused or underused resources."
+    summary="Which team owns this cloud spend, and what can they do about it? This platform helped teams answer both questions."
     role="I worked on a three-engineer team, contributing to the architecture and leading much of the backend implementation."
     outcome="Teams could track spending and budgets, estimate infrastructure costs and identify opportunities to reduce waste."
   />
 
-  <ArchitectureExplorer routes={architecture} />
+  <ArchitectureExplorer title="Follow a VM’s cloud spend" routes={architecture.slice(0, 1)} />
 
   <div class="chapters section">
     <section>
@@ -143,13 +143,7 @@ const architecture = [
       <div class="prose">
 
         <p>
-          Google Cloud billing exports were already available in BigQuery. Scheduled queries generated summarized cost data, which a Python application collected and further processed.
-        </p>
-        <p>
-          The Python application aggregated and enriched daily cost data by project, service and owner. It stored the processed data in Cloud SQL for the FinOps platform and other services.
-        </p>
-        <p>
-          Separating raw billing data from processed cost data supported reporting, ownership-based analysis and budget calculations.
+          We kept raw billing data in BigQuery and stored daily costs by project, service and owner in Cloud SQL. That gave the platform a consistent source for reports and budget comparisons.
         </p>
       </div>
     </section>
@@ -194,6 +188,7 @@ const architecture = [
         </p>
 
       </div>
+      <ArchitectureExplorer title="Follow the same VM through the policy" routes={architecture.slice(1)} idPrefix="finops-policy" />
     </section>
 
     <section>
@@ -235,13 +230,7 @@ const architecture = [
           Budget comparisons and recommendations supported early-stage cost planning.
         </p>
         <p>
-          I also explored a future enhancement inspired by how people compare electronics before buying them.
-        </p>
-        <p>
-          A decision matrix could compare cloud services and configurations by capabilities, performance and pricing, with developers prioritizing the criteria that mattered to their application.
-        </p>
-        <p>
-          The comparison and decision-matrix features remained proposals for future development.
+          A side-by-side comparison of services by capability, performance and price remained an idea for future development.
         </p>
       </div>
     </section>

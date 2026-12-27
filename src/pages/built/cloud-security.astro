@@ -47,7 +47,7 @@ const architecture = [
       },
       {
         "name": "Firestore",
-        "description": "Provide the ownership data used by the security platform.",
+        "description": "Supply ownership data for reporting and for the Python application’s assignment decisions.",
         "example": "The platform can identify a finding’s project owner."
       }
     ]
@@ -78,29 +78,44 @@ const architecture = [
     ]
   },
   {
-    "label": "Other cloud findings",
-    "steps": [
+    label: "Other clouds · reporting",
+    steps: [
       {
-        "name": "Security notifications",
-        "description": "Collect notifications from other cloud environments.",
-        "example": "A provider reports a high-severity issue."
+        name: "Daily scan",
+        description: "The Python application collects and prepares provider findings.",
+        example: "A provider reports a high-severity storage finding.",
       },
       {
-        "name": "Python processing",
-        "description": "Prepare reporting data and apply filtering, prioritization and ownership rules.",
-        "example": "The notification is associated with its responsible assignment group."
+        name: "Ownership lookup",
+        description: "The platform uses ownership metadata from Firestore to identify the responsible team.",
+        example: "The storage finding is matched to the team that owns the project.",
       },
       {
-        "name": "Grafana",
-        "description": "Make findings visible for operational investigation.",
-        "example": "The team reviews the finding and affected resource."
+        name: "Grafana",
+        description: "Grafana reads the prepared reporting data for investigation.",
+        example: "The storage finding appears in the dashboard with its severity, resource and owner.",
+      },
+    ],
+  },
+  {
+    label: "Other clouds · incident routing",
+    steps: [
+      {
+        name: "Prioritize & assign",
+        description: "The Python application applies severity rules and uses the owner to select the assignment group.",
+        example: "The same high-severity storage finding qualifies for an incident assigned to the owning team.",
       },
       {
-        "name": "ServiceNow",
-        "description": "Create incidents for actionable findings and update existing incidents on recurrence.",
-        "example": "A recurring finding adds notes to its existing ticket."
-      }
-    ]
+        name: "ServiceNow incident",
+        description: "The application creates a ticket for an actionable finding.",
+        example: "The owning team receives a ticket for the storage finding.",
+      },
+      {
+        name: "Record recurrence",
+        description: "If the finding returns on a later scan, the application adds a note to the existing ticket.",
+        example: "The storage finding shows up again. The original ticket now records that it recurred.",
+      },
+    ],
   }
 ];
 ---
@@ -120,7 +135,8 @@ const architecture = [
     outcome="Teams could investigate findings by owner, receive relevant incidents and track recurring issues on existing tickets."
   />
 
-  <ArchitectureExplorer routes={architecture} />
+  <p class="architecture-context">Ownership data from Firestore helps connect findings to teams. For other clouds, the Python application sends prepared data to Grafana for reporting and handles ServiceNow incidents separately.</p>
+  <ArchitectureExplorer title="Follow a security finding" routes={architecture} />
 
   <div class="chapters section">
     <section>
@@ -222,7 +238,7 @@ const architecture = [
           For GCP, Grafana alert rules were integrated directly with PagerDuty, allowing relevant security alerts to reach operational teams.
         </p>
         <p>
-          For the other cloud providers, I built a Python application layer responsible for alerting, notifications and ServiceNow incident creation. The application performed daily scans, applied filtering and prioritization rules, and routed incidents according to the responsible ownership and assignment groups.
+          For the other cloud providers, I built a Python application layer responsible for alerting, notifications and ServiceNow incident creation. The application scanned daily and used severity and ownership to decide which findings needed a ticket and where to send it.
         </p>
         <p>
           Observation-level findings were communicated to the governance team. Critical and High findings were routed to the responsible owner teams for remediation.
@@ -271,3 +287,13 @@ const architecture = [
     <span>Things I've Built</span>
   </a>
 </Base>
+
+
+<style>
+  .architecture-context {
+    max-width: 66ch;
+    margin: 0 0 1rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+</style>
